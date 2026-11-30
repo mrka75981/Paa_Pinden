@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using PaaPindenBlazor.Components;
 using PaaPindenBlazor.Services;
 
@@ -9,10 +10,9 @@ namespace PaaPindenBlazor
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddScoped<IIdentityApiService, IdentityApiService>();
             builder.Services.AddScoped<IPaaPindenAPIService, PaaPindenAPIService>();
-
             builder.Services.AddScoped<IFileModelService, FileModelService>();
-
             builder.Services.AddScoped<IConversionService, ConversionService>();
 
             builder.Services.AddHttpClient("PaaPindenClient", client =>
@@ -22,6 +22,27 @@ namespace PaaPindenBlazor
 
             // Add services to the container.
             builder.Services.AddRazorComponents();
+
+            //new stuff, keeps track of current session
+            builder.Services.AddDistributedMemoryCache();
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(30);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            });
+
+            builder.Services.AddHttpContextAccessor();
+            //end of new stuff
+
+            //more new stuff, authentication via [Authorize] is kinda ass without an assigned authentication service
+            builder.Services
+                .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie();
+            //end of new stuff
+
+            builder.Services.AddScoped<AuthState>();
 
             var app = builder.Build();
 
