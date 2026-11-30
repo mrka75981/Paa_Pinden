@@ -1,9 +1,11 @@
 
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PaaPindenAPI.Data;
 using PaaPindenAPI.Repositories;
 using Scalar.AspNetCore;
+using System.Security.Claims;
 
 namespace PaaPindenAPI
 {
@@ -14,8 +16,23 @@ namespace PaaPindenAPI
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowPaaPindenBlazor", policy =>
+                    policy.WithOrigins("https://localhost:7028")
+                        .AllowAnyMethod()
+                        .AllowAnyHeader());
+            });
 
             builder.Services.AddControllers();
+
+            builder.Services.AddIdentityCore<User>()
+                .AddRoles<IdentityRole>()
+                .AddEntityFrameworkStores<PaaPindenContext>()
+                .AddApiEndpoints();
+
+            builder.Services.AddAuthentication().AddBearerToken(IdentityConstants.BearerScheme);
+            builder.Services.AddAuthorization();
 
             builder.Services.AddScoped<ICommentRepository, CommentRepository>();
             builder.Services.AddScoped<IKnittingPostRepository, KnittingPostRepository>();
@@ -36,8 +53,35 @@ namespace PaaPindenAPI
 
             app.UseHttpsRedirection();
 
-            app.UseAuthorization();
+            app.UseCors("AllowPaaPindenBlazor");
 
+            app.UseAuthentication();
+            app.UseAuthorization();
+            app.MapIdentityApi<User>();
+
+            //minimal api endpoint because its the only one I need. 
+            app.MapGet("/account/me", async (ClaimsPrincipal principal, UserManager<User> userManager) =>
+            {
+                User? user = await userManager.GetUserAsync(principal);
+
+                string[] roles = Array.Empty<string>();
+                if (user != null)
+                {
+                    string? userId = await userManager.GetUserIdAsync(user);
+                    IList<string> assignedRoles = await userManager.GetRolesAsync(user);
+                    roles = assignedRoles.ToArray();
+
+                    return Results.Ok(new
+                    {
+                        UserId = userId,
+                        Roles = roles
+                    });
+                }
+                else
+                {
+                    return Results.NotFound();
+                }
+            }).RequireAuthorization();
 
             app.MapControllers();
 
