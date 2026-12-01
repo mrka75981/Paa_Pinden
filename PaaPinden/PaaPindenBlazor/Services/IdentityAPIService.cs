@@ -3,10 +3,10 @@ using PaaPindenBlazor.DTOs;
 
 namespace PaaPindenBlazor.Services
 {
-    public class IdentityApiService : IIdentityApiService
+    public class IdentityAPIService : IIdentityAPIService
     {
         private readonly SessionService _sessionService;
-        private readonly HttpClient _http;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         private LoginModel? _loginModel;
         private string? _errorMessage;
@@ -20,9 +20,9 @@ namespace PaaPindenBlazor.Services
         private List<string> _apiErrors = new();
         public List<string> ApiErrors { get { return _apiErrors; } }
 
-        public IdentityApiService(HttpClient httpClient, SessionService sessionService)
+        public IdentityAPIService(IHttpClientFactory httpClientFactory, SessionService sessionService)
         {
-            _http = httpClient;
+            _httpClientFactory = httpClientFactory;
             _sessionService = sessionService;
         }
 
@@ -34,7 +34,8 @@ namespace PaaPindenBlazor.Services
 
             try
             {
-                var response = await _http.PostAsJsonAsync("login", _loginModel);
+                using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+                var response = await httpClient.PostAsJsonAsync("login", _loginModel);
 
 
                 if (response.IsSuccessStatusCode)
@@ -89,7 +90,8 @@ namespace PaaPindenBlazor.Services
 
             try
             {
-                var response = await _http.PostAsJsonAsync("register", new
+                using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+                var response = await httpClient.PostAsJsonAsync("register", new
                 {
                     _registerModel.Email,
                     _registerModel.Password
@@ -144,7 +146,8 @@ namespace PaaPindenBlazor.Services
         {
             try
             {
-                var response = await _http.GetAsync("account/me");
+                using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+                var response = await httpClient.GetAsync("account/me");
 
                 if (response.IsSuccessStatusCode)
                 {

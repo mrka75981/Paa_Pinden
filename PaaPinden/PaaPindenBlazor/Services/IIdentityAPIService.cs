@@ -2,7 +2,7 @@
 
 namespace PaaPindenBlazor.Services
 {
-    public interface IIdentityApiService
+    public interface IIdentityAPIService
     {
         public string? ErrorMessage { get; }
         public bool IsBusy { get; }

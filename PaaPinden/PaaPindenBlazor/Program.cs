@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using PaaPindenBlazor.Components;
 using PaaPindenBlazor.Services;
+using PaaPindenBlazor.Services.AuthServices;
 
 namespace PaaPindenBlazor
 {
@@ -12,15 +13,19 @@ namespace PaaPindenBlazor
 
             builder.Services.AddScoped<SessionService>();
 
-            builder.Services.AddScoped<IIdentityApiService, IdentityApiService>();
+            builder.Services.AddScoped<IIdentityAPIService, IdentityAPIService>();
             builder.Services.AddScoped<IPaaPindenAPIService, PaaPindenAPIService>();
             builder.Services.AddScoped<IFileModelService, FileModelService>();
             builder.Services.AddScoped<IConversionService, ConversionService>();
 
+            builder.Services.AddTransient<AuthHeaderHandler>();
+
+            //whatever httpclient you make out of this includes sessions accesstoken
             builder.Services.AddHttpClient("PaaPindenClient", client =>
             {
-                client.BaseAddress = new Uri("http://localhost:5044/");
-            });
+                client.BaseAddress = new Uri("http://localhost:7142/");
+            })
+            .AddHttpMessageHandler<AuthHeaderHandler>();
 
             // Add services to the container.
             builder.Services.AddRazorComponents();
@@ -44,6 +49,8 @@ namespace PaaPindenBlazor
                 .AddCookie();
             //end of new stuff
 
+            builder.Services.AddAuthorization();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -57,6 +64,10 @@ namespace PaaPindenBlazor
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             app.UseHttpsRedirection();
 
+            //app.UseRouting();
+            app.UseSession();
+            app.UseAuthentication();
+            app.UseAuthorization();
             app.UseAntiforgery();
 
             app.MapStaticAssets();
