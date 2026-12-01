@@ -50,6 +50,7 @@ namespace PaaPindenBlazor
             //end of new stuff
 
             builder.Services.AddAuthorization();
+            builder.Services.AddCascadingAuthenticationState();
 
             var app = builder.Build();
 
