@@ -1,12 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authentication.BearerToken;
 using PaaPindenBlazor.DTOs;
-using PaaPindenBlazor.Services.AuthServices;
 
 namespace PaaPindenBlazor.Services
 {
     public class IdentityApiService : IIdentityApiService
     {
-        private readonly AuthState _authState;
+        private readonly SessionService _sessionService;
         private readonly HttpClient _http;
 
         private LoginModel? _loginModel;
@@ -21,10 +20,10 @@ namespace PaaPindenBlazor.Services
         private List<string> _apiErrors = new();
         public List<string> ApiErrors { get { return _apiErrors; } }
 
-        public IdentityApiService(HttpClient httpClient, AuthState authState)
+        public IdentityApiService(HttpClient httpClient, SessionService sessionService)
         {
             _http = httpClient;
-            _authState = authState;
+            _sessionService = sessionService;
         }
 
         public async Task HandleLoginAsync(LoginModel loginModel)
@@ -48,7 +47,7 @@ namespace PaaPindenBlazor.Services
                         return;
                     }
 
-                    _authState.SignIn(_loginModel.Email, token.AccessToken);
+                    _sessionService.SignIn(_loginModel.Email, token.AccessToken);
                     await GetUserInfo();
                 }
                 else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
@@ -76,7 +75,7 @@ namespace PaaPindenBlazor.Services
 
         public void Logout()
         {
-            _authState.SignOut();
+            _sessionService.SignOut();
             _loginModel = new();
         }
 
@@ -153,7 +152,7 @@ namespace PaaPindenBlazor.Services
 
                     if (currentUserResponse != null)
                     {
-                        _authState.AddUserInfoToState(currentUserResponse.UserId, currentUserResponse.Roles);
+                        _sessionService.AddUserInfoToState(currentUserResponse.UserId, currentUserResponse.Roles);
 
                         return;
                     }

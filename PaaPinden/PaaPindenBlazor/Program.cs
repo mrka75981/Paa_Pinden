@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using PaaPindenBlazor.Components;
 using PaaPindenBlazor.Services;
-using PaaPindenBlazor.Services.AuthServices;
 
 namespace PaaPindenBlazor
 {
@@ -11,7 +10,7 @@ namespace PaaPindenBlazor
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddScoped<AuthState>();
+            builder.Services.AddScoped<SessionService>();
 
             builder.Services.AddScoped<IIdentityApiService, IdentityApiService>();
             builder.Services.AddScoped<IPaaPindenAPIService, PaaPindenAPIService>();
