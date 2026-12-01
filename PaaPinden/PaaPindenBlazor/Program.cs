@@ -12,6 +12,7 @@ namespace PaaPindenBlazor
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddScoped<SessionService>();
+            builder.Services.AddScoped<AccountService>();
 
             builder.Services.AddScoped<IIdentityAPIService, IdentityAPIService>();
             builder.Services.AddScoped<IPaaPindenAPIService, PaaPindenAPIService>();

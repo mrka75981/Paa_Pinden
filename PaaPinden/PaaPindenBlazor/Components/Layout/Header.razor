@@ -1,4 +1,6 @@
-﻿<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+﻿@inject SessionService _sessionService
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="lib/custom/customCSS.css" />
 
 <nav class="navbar navbar-expand-lg headerstyle">
@@ -21,7 +23,12 @@
             </ul>
         </div>
         <span class="navbar-text" style="margin-right: 50px;">
-            <a class="bi bi-person-fill fs-1" href="/bruger"></a>
+            <a class="bi bi-person-fill fs-1" href="/account/look">
+                @if (_sessionService.IsLoggedIn)
+                {
+                    @_sessionService.Email
+                }
+            </a>
         </span>
     </div>
 </nav>

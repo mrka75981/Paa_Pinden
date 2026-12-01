@@ -48,7 +48,7 @@ namespace PaaPindenBlazor.Services
                         return;
                     }
 
-                    _sessionService.SignIn(_loginModel.Email, token.AccessToken);
+                    _sessionService.AddUserToSession(_loginModel.Email, token.AccessToken);
                     await GetUserInfo();
                 }
                 else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
@@ -76,7 +76,7 @@ namespace PaaPindenBlazor.Services
 
         public void Logout()
         {
-            _sessionService.SignOut();
+            _sessionService.RemoveUserFromSession();
             _loginModel = new();
         }
 
@@ -155,7 +155,7 @@ namespace PaaPindenBlazor.Services
 
                     if (currentUserResponse != null)
                     {
-                        _sessionService.AddUserInfoToState(currentUserResponse.UserId, currentUserResponse.Roles);
+                        _sessionService.AddUserInfoToSession(currentUserResponse.UserId, currentUserResponse.Roles);
 
                         return;
                     }

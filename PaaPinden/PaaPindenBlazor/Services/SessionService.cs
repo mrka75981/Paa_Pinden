@@ -26,7 +26,7 @@
         public List<string>? Roles { get { return Session?.GetString(RolesKey)?.Split(',').ToList(); } }
         public bool IsLoggedIn { get { return !string.IsNullOrWhiteSpace(AccessToken); } }
 
-        public void SignIn(string email, string accessToken)
+        public void AddUserToSession(string email, string accessToken)
         {
             ISession? session = Session;
 
@@ -39,7 +39,7 @@
             session.SetString(AccessTokenKey, accessToken);
         }
 
-        public void AddUserInfoToState(string userId, List<string> roles)
+        public void AddUserInfoToSession(string userId, List<string> roles)
         {
             ISession? session = Session;
 
@@ -61,7 +61,7 @@
             }
         }
 
-        public void SignOut()
+        public void RemoveUserFromSession()
         {
             ISession? session = Session;
 
