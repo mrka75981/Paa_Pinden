@@ -1,4 +1,5 @@
-﻿@inject SessionService _sessionService
+﻿@inject IIdentityAPIService _identityAPIService
+@inject SessionService _sessionService
 @inject AccountService _accountService
 @inject NavigationManager _navigationManager
 
@@ -47,6 +48,16 @@
         <a href="/" class="btn btn-primary">Annuller</a>
     </EditForm>
 }
+@if (_identityAPIService.ErrorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        <div>@_identityAPIService.ErrorMessage</div>
+        @foreach (var error in _identityAPIService.ApiErrors)
+        {
+            <div>@error</div>
+        }
+    </div>
+}
 
 @code {
     private string? _submitButtonName;
@@ -85,6 +96,9 @@
                 break;
         }
 
-        _navigationManager.NavigateTo("/account/look");
+        if (_identityAPIService.ErrorMessage == null) 
+        { 
+            _navigationManager.NavigateTo("/account/look"); 
+        }
     }
 }

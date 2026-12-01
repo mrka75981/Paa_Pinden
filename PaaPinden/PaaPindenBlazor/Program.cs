@@ -24,7 +24,7 @@ namespace PaaPindenBlazor
             //whatever httpclient you make out of this includes sessions accesstoken
             builder.Services.AddHttpClient("PaaPindenClient", client =>
             {
-                client.BaseAddress = new Uri("http://localhost:7142/");
+                client.BaseAddress = new Uri("https://localhost:7142/");
             })
             .AddHttpMessageHandler<AuthHeaderHandler>();
 

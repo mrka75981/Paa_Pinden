@@ -22,13 +22,9 @@
                 </ul>
             </ul>
         </div>
+        <p>@_sessionService.Email</p>
         <span class="navbar-text" style="margin-right: 50px;">
-            <a class="bi bi-person-fill fs-1" href="/account/look">
-                @if (_sessionService.IsLoggedIn)
-                {
-                    @_sessionService.Email
-                }
-            </a>
+            <a class="bi bi-person-fill fs-1" href="/account/look"></a>
         </span>
     </div>
 </nav>
