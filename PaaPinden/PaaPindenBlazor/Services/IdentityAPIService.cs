@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication.BearerToken;
 using PaaPindenBlazor.DTOs;
+using PaaPindenBlazor.Services.AuthServices;
 
 namespace PaaPindenBlazor.Services
 {
