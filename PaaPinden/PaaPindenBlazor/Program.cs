@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using MudBlazor.Services;
 using PaaPindenBlazor.Components;
+using PaaPindenBlazor.Models;
 using PaaPindenBlazor.Services;
 using PaaPindenBlazor.Services.AuthServices;
 
@@ -13,6 +14,8 @@ namespace PaaPindenBlazor
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddMudServices();
+            builder.Services.AddSignalR();
+
             builder.Services.AddScoped<SessionService>();
             builder.Services.AddScoped<AccountService>();
 
@@ -78,6 +81,8 @@ namespace PaaPindenBlazor
             app.MapStaticAssets();
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();
+            app.MapHub<ChatHub>("/chathub");
+
 
             app.Run();
         }
