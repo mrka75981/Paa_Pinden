@@ -1,0 +1,33 @@
+﻿@inject SessionService _sessionService
+@inject AccountService _accountService
+@inject NavigationManager _navigationManager
+
+@if (_sessionService.IsLoggedIn)
+{
+    <div class="row">
+        <div class="col-sm-11">
+            <p>@_sessionService.Email</p>
+        </div>
+        <div class="col-sm-1">
+            <EditForm Model="model" FormName="@("LogoutForm")" OnSubmit="Logout">
+                <button type="submit">Logout</button>
+            </EditForm>
+        </div>
+    </div>
+}
+else
+{
+    <NavLink class="nav-link" href="@($"account/login")">Login</NavLink>
+    <NavLink class="nav-link" href="@($"account/register")">Register</NavLink>
+}
+
+@code {
+    private string model = string.Empty;
+
+    private async Task Logout()
+    {
+        await _accountService.Logout();
+
+        _navigationManager.NavigateTo("/");
+    }
+}

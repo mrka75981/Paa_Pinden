@@ -1,0 +1,15 @@
+﻿@page "/account/{Directive}"
+
+@if (Directive == "look")
+{
+    <FullAccount />
+}
+else if (Directive == "login" || Directive == "register")
+{
+    <AccountForm Directive="@Directive" />
+}
+
+@code {
+    [Parameter]
+    public string? Directive { get; set; }
+}

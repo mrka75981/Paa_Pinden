@@ -1,6 +1,5 @@
 ﻿@inject IFileModelService _fileModelService
 @inject IPaaPindenAPIService _paaPindenAPIService
-@inject NavigationManager _navigationManager
 
 @if (project != null)
 {
@@ -16,7 +15,7 @@
             <img src="@filePath" class="card-img-bottom" />
         </div>
         <div class="col-sm-1">
-            <NavLink class="nav-link" href="@($"projects/update/{project.Id}")">Rediger</NavLink>
+            <button class="nav-link" @onclick="Onclick">Rediger</button>
         </div>
         <div class="col-sm-1">
             <EditForm Model="project" FormName="@($"{project.Title}Form")" OnSubmit="Delete">
@@ -32,6 +31,8 @@
 
     [Parameter]
     public int ProjectId { get; set; }
+    [Parameter]
+    public EventCallback<ProjectsPosition> DirectiveChanged { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -42,6 +43,14 @@
             {
                 filePath = await _fileModelService.GetFilePathWithVersionAsync(project.PicturePath);
             }
+        }
+    }
+
+    private async Task Onclick()
+    {
+        if (project != null)
+        {
+            await DirectiveChanged.InvokeAsync(new ProjectsPosition() { Id = project.Id, Directive = "update" });
         }
     }
 
@@ -56,6 +65,6 @@
             await _paaPindenAPIService.DeleteProjectAsync(project.Id);
         }
 
-        _navigationManager.NavigateTo("projects");
+        await DirectiveChanged.InvokeAsync(new ProjectsPosition() { Id = 0, Directive = null });
     }
 }

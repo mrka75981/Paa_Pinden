@@ -1,20 +1,21 @@
 ﻿@inject IFileModelService _fileModelService
 @inject IPaaPindenAPIService _paaPindenAPIService
-@inject NavigationManager _navigationManager
 
 @if (Project != null)
 {
     <div class="col-2 card">
-        <NavLink class="nav-link" href="@($"projects/read/{Project.Id}")">
+        <button class="nav-link" @onclick="OnClick">
             @Project.Title
             <img src="@filePath" class="card-img-bottom" />
-        </NavLink>
+        </button>
     </div>
 }
 
 @code {
     [Parameter]
     public Project? Project { get; set; }
+    [CascadingParameter(Name = "Cascaded")]
+    public EventCallback<ProjectsPosition> DirectiveChanged { get; set; }
 
     private string? filePath;
 
@@ -26,6 +27,14 @@
             {
                 filePath = await _fileModelService.GetFilePathWithVersionAsync(Project.PicturePath);
             }
+        }
+    }
+
+    private async Task OnClick()
+    {
+        if (Project != null)
+        {
+            await DirectiveChanged.InvokeAsync(new ProjectsPosition() { Id = Project.Id, Directive = "read" });
         }
     }
 }
