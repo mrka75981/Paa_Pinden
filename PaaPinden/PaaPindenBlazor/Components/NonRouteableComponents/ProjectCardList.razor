@@ -1,15 +1,13 @@
 ﻿@if (Projects != null)
 {
-    <div class="row">
+    <div class="row justify-content-center" style="margin: 30px;">
         @foreach (Project project in Projects)
         {
             <ProjectCard @key="project.Id" Project="project"/>
         }
-    </div>
-    <div class="row">
-        <div class="col-sm-5" />
-        <div class="col-sm-2 card"><button class="nav-link" @onclick="Onclick">+</button></div>
-        <div class="col-sm-5" />
+        <div class="col-2 card justify-content-center align-items-center" style="margin: 10px; height: 300px;">
+            <MudFab Variant="Variant.Filled" Color="Color.Primary" @onclick="Onclick" StartIcon="@Icons.Material.Filled.Add" />
+        </div>
     </div>
 }
 

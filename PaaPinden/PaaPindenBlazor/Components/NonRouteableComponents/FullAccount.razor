@@ -5,10 +5,10 @@
 @if (_sessionService.IsLoggedIn)
 {
     <div class="row">
-        <div class="col-sm-11">
-            <p>@_sessionService.Email</p>
+        <div>
+            <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Velkommen @_sessionService.Email!</b></h1>
         </div>
-        <div class="col-sm-1">
+        <div>
             <EditForm Model="model" FormName="@("LogoutForm")" OnSubmit="Logout">
                 <button type="submit">Logout</button>
             </EditForm>
