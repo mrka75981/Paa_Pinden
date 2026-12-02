@@ -1,7 +1,9 @@
-﻿@page "/createpost"
+﻿@attribute [Authorize]
+@page "/createpost"
 @inject IPaaPindenAPIService PaaPindenAPI
 @inject NavigationManager NavigationManager
 @inject IFileModelService FileModelService
+@inject SessionService _sessionService
 
 
 <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Opret opslag</b></h1>
@@ -68,7 +70,15 @@
 @code {
     [SupplyParameterFromForm(FormName = "FormKnittingPost")]
     private KnittingPostCreateDTO knittingPost { get; set; }
-    private string UserId { get; set; } = "84cd148c-e055-4d01-8a32-d06e7489e2a3";
+    private string UserId { get; set; } = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        if (_sessionService.UserId != null)
+        {
+            UserId = _sessionService.UserId;
+        }
+    }
 
     protected override void OnParametersSet()
     {

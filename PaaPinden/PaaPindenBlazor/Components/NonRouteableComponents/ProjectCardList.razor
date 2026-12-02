@@ -3,12 +3,12 @@
     <div class="row">
         @foreach (Project project in Projects)
         {
-            <ProjectCard Project="project"/>
+            <ProjectCard @key="project.Id" Project="project"/>
         }
     </div>
     <div class="row">
         <div class="col-sm-5" />
-        <div class="col-sm-2 card"><NavLink class="nav-link" href="@($"projects/create")">+</NavLink></div>
+        <div class="col-sm-2 card"><button class="nav-link" @onclick="Onclick">+</button></div>
         <div class="col-sm-5" />
     </div>
 }
@@ -16,4 +16,11 @@
 @code {
     [Parameter]
     public List<Project>? Projects { get; set; }
+    [CascadingParameter(Name = "Cascaded")]
+    public EventCallback<ProjectsPosition> DirectiveChanged { get; set; }
+
+    private async Task Onclick()
+    {
+        await DirectiveChanged.InvokeAsync(new ProjectsPosition() { Id = 0, Directive = "create" });
+    }
 }

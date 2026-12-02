@@ -1,17 +1,56 @@
-﻿@page "/projects"
+﻿@attribute [Authorize]
+@page "/projects"
+@rendermode InteractiveServer
 @inject IPaaPindenAPIService _paaPindenAPIService
+@inject SessionService _sessionService
 
-@if (projects != null)
+@if (_position != null)
 {
-    <ProjectCardList Projects="projects"/>
+    if (_position.Directive == "read")
+    {
+        <FullProject ProjectId="@_position.Id" DirectiveChanged="DirectiveChanged" />
+    }
+    else if (_position.Directive == "create" || _position.Directive == "update")
+    {
+        <ProjectForm ProjectId="@_position.Id" Directive="@_position.Directive" DirectiveChanged="DirectiveChanged"/>
+    }
+    else if (_projects != null && _position.Directive == null)
+    {
+        <CascadingValue Value="@(EventCallback.Factory.Create<ProjectsPosition>(this, DirectiveChanged))" Name="Cascaded">
+            <ProjectCardList Projects="_projects" />
+        </CascadingValue>
+
+    }
 }
 
 @code {
-    private List<Project>? projects;
+    private List<Project>? _projects;
+    private ProjectsPosition? _position;
 
     protected override async Task OnInitializedAsync()
     {
-        //until login has been made, (and userid can be gotten from usermanager) it is hardcoded as "84cd148c-e055-4d01-8a32-d06e7489e2a3".
-        projects = await _paaPindenAPIService.GetUserProjectsAsync("84cd148c-e055-4d01-8a32-d06e7489e2a3");
+        _position ??= new ProjectsPosition();
+
+        if (_sessionService.UserId != null && _position.Directive == null)
+        {
+            _projects = await _paaPindenAPIService.GetUserProjectsAsync(_sessionService.UserId);
+        }
+    }
+
+    private async Task DirectiveChanged(ProjectsPosition position)
+    {
+        if (_position != null)
+        {
+            _position.Id = position.Id;
+            _position.Directive = position.Directive;
+        }
+
+        if (_position != null)
+        {
+            if (_sessionService.UserId != null && _position.Directive == null)
+            {
+                _projects = await _paaPindenAPIService.GetUserProjectsAsync(_sessionService.UserId);
+            }
+        }
     }
 }

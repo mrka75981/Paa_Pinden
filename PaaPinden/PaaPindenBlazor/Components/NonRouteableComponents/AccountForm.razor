@@ -1,0 +1,104 @@
+﻿@inject IIdentityAPIService _identityAPIService
+@inject SessionService _sessionService
+@inject AccountService _accountService
+@inject NavigationManager _navigationManager
+
+@if (LoginFormInput != null)
+{
+    <EditForm Model="LoginFormInput" enctype="multipart/form-data" FormName="LoginForm" OnValidSubmit="Submit">
+        <DataAnnotationsValidator />
+
+        <div class="row mb-3">
+            <label>Email</label>
+            <InputText @bind-Value="LoginFormInput.Email" />
+            <ValidationMessage For="() => LoginFormInput.Email" />
+        </div>
+        <div class="row mb-3">
+            <label>Adgangskode</label>
+            <InputText @bind-Value="LoginFormInput.Password" />
+            <ValidationMessage For="() => LoginFormInput.Password" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">@_submitButtonName</button>
+        <a href="/" class="btn btn-primary">Annuller</a>
+    </EditForm>
+}
+@if (RegisterFormInput != null)
+{
+    <EditForm Model="RegisterFormInput" enctype="multipart/form-data" FormName="RegisterForm" OnValidSubmit="Submit">
+        <DataAnnotationsValidator />
+
+        <div class="row mb-3">
+            <label>Email</label>
+            <InputText @bind-Value="RegisterFormInput.Email" />
+            <ValidationMessage For="() => RegisterFormInput.Email" />
+        </div>
+        <div class="row mb-3">
+            <label>Adgangskode</label>
+            <InputText @bind-Value="RegisterFormInput.Password" />
+            <ValidationMessage For="() => RegisterFormInput.Password" />
+        </div>
+        <div class="row mb-3">
+            <label>Gentag adgangskode</label>
+            <InputText @bind-Value="RegisterFormInput.ConfirmPassword" />
+            <ValidationMessage For="() => RegisterFormInput.ConfirmPassword" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">@_submitButtonName</button>
+        <a href="/" class="btn btn-primary">Annuller</a>
+    </EditForm>
+}
+@if (_identityAPIService.ErrorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        <div>@_identityAPIService.ErrorMessage</div>
+        @foreach (var error in _identityAPIService.ApiErrors)
+        {
+            <div>@error</div>
+        }
+    </div>
+}
+
+@code {
+    private string? _submitButtonName;
+
+    [Parameter]
+    public string? Directive { get; set; }
+    [SupplyParameterFromForm(FormName = "LoginForm")]
+    public LoginModel? LoginFormInput { get; set; }
+    [SupplyParameterFromForm(FormName = "RegisterForm")]
+    public RegisterModel? RegisterFormInput { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        switch (Directive)
+        {
+            case "login":
+                _submitButtonName = "Login";
+                LoginFormInput ??= new LoginModel();
+                break;
+            case "register":
+                _submitButtonName = "Register";
+                RegisterFormInput ??= new RegisterModel();
+                break;
+        }
+    }
+
+    private async Task Submit()
+    {
+        switch (Directive)
+        {
+            case "login":
+                if (LoginFormInput != null) { await _accountService.Login(LoginFormInput); }
+                break;
+            case "register":
+                if (RegisterFormInput != null) { await _accountService.Register(RegisterFormInput); }
+                break;
+        }
+
+        if (_identityAPIService.ErrorMessage == null) 
+        { 
+            _navigationManager.NavigateTo("/account/look"); 
+        }
+    }
+}

@@ -1,69 +1,71 @@
-﻿@inject NavigationManager _navigationManager
-@inject IConversionService _conversionService
+﻿@inject IConversionService _conversionService
 @inject IFileModelService _fileModelService
 @inject IPaaPindenAPIService _paaPindenAPIService
+@inject SessionService _sessionService
 
-@if (ProjectFormDTO != null)
+@if (_projectFormDTO != null)
 {
-    <EditForm Model="ProjectFormDTO" enctype="multipart/form-data" FormName="ProjectForm" OnValidSubmit="Submit">
+    <EditForm Model="_projectFormDTO" OnValidSubmit="Submit">
         <DataAnnotationsValidator/>
-        <InputNumber @bind-Value="ProjectFormDTO.Id" hidden/>
+        <InputNumber @bind-Value="_projectFormDTO.Id" hidden/>
         <div class="row mb-3">
             <label>Title</label>
-            <InputText @bind-Value="ProjectFormDTO.Title" />
-            <ValidationMessage For="() => ProjectFormDTO.Title" />
+            <InputText @bind-Value="_projectFormDTO.Title" />
+            <ValidationMessage For="() => _projectFormDTO.Title" />
         </div>
         <div class="row mb-3">
             <label>Note</label>
-            <InputText @bind-Value="ProjectFormDTO.Note" />
-            <ValidationMessage For="() => ProjectFormDTO.Note" />
+            <InputText @bind-Value="_projectFormDTO.Note" />
+            <ValidationMessage For="() => _projectFormDTO.Note" />
         </div>
-        <InputHidden @bind-Value="ProjectFormDTO.PicturePath" />
+        <InputHidden @bind-Value="_projectFormDTO.PicturePath" />
         <div class="row mb-3">
             <label>ImageFile</label>
-            <InputFile name="ProjectFormDTO.ImageFile" />
-            <ValidationMessage For="() => ProjectFormDTO.ImageFile" />
+            <InputFile OnChange="OnImageSelected" />
+            <ValidationMessage For="() => _projectFormDTO.ImageFile" />
         </div>
         <div class="row mb-3">
             <label>Needle</label>
-            <InputText @bind-Value="ProjectFormDTO.Needle" />
-            <ValidationMessage For="() => ProjectFormDTO.Needle" />
+            <InputText @bind-Value="_projectFormDTO.Needle" />
+            <ValidationMessage For="() => _projectFormDTO.Needle" />
         </div>
         <div class="row mb-3">
             <label>YarnType</label>
-            <InputText @bind-Value="ProjectFormDTO.YarnType" />
-            <ValidationMessage For="() => ProjectFormDTO.YarnType" />
+            <InputText @bind-Value="_projectFormDTO.YarnType" />
+            <ValidationMessage For="() => _projectFormDTO.YarnType" />
         </div>
         <div class="row mb-3">
             <label>Recipe</label>
-            <InputText @bind-Value="ProjectFormDTO.Recipe" />
-            <ValidationMessage For="() => ProjectFormDTO.Recipe" />
+            <InputText @bind-Value="_projectFormDTO.Recipe" />
+            <ValidationMessage For="() => _projectFormDTO.Recipe" />
         </div>
         <div class="row mb-3">
             <label>Round</label>
-            <InputNumber @bind-Value="ProjectFormDTO.Round" />
-            <ValidationMessage For="() => ProjectFormDTO.Round" />
+            <InputNumber @bind-Value="_projectFormDTO.Round" />
+            <ValidationMessage For="() => _projectFormDTO.Round" />
         </div>
         <div class="row mb-3">
             <label>Stitch</label>
-            <InputNumber @bind-Value="ProjectFormDTO.Stitch" />
-            <ValidationMessage For="() => ProjectFormDTO.Stitch" />
+            <InputNumber @bind-Value="_projectFormDTO.Stitch" />
+            <ValidationMessage For="() => _projectFormDTO.Stitch" />
         </div>
-        <InputHidden @bind-Value="ProjectFormDTO.UserId" />
+        <InputHidden @bind-Value="_projectFormDTO.UserId" />
         <button class="btn btn-primary" type="submit">@_submitButtonName</button>
-        <a href="/projects" class="btn btn-primary">Annuller</a>
+        <button class="btn btn-primary" type="button" @onclick="OnClick">Annuller</button>
     </EditForm>
 }
 
 @code {
     private string? _submitButtonName;
+    private ProjectFormDTO? _projectFormDTO { get; set; }
+    private IBrowserFile? _selectedImage;
 
     [Parameter]
     public string? Directive { get; set; }
     [Parameter]
     public int ProjectId { get; set; }
-    [SupplyParameterFromForm(FormName = "ProjectForm")]
-    public ProjectFormDTO? ProjectFormDTO { get; set; }
+    [Parameter]
+    public EventCallback<ProjectsPosition> DirectiveChanged { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -71,10 +73,12 @@
         {
             case "create":
                 _submitButtonName = "Opret";
-                ProjectFormDTO ??= new ProjectFormDTO();
+                _projectFormDTO ??= new ProjectFormDTO();
 
-                //Until login is made the user is hardcoded
-                ProjectFormDTO.UserId = "84cd148c-e055-4d01-8a32-d06e7489e2a3";
+                if (_sessionService.UserId != null)
+                {
+                    _projectFormDTO.UserId = _sessionService.UserId;
+                }
 
                 break;
             case "update":
@@ -83,44 +87,54 @@
                 project = await _paaPindenAPIService.GetProjectAsync(ProjectId);
                 if (project != null)
                 {
-                    ProjectFormDTO ??= _conversionService.ToProjectFormDTO(project);
+                    _projectFormDTO ??= _conversionService.ToProjectFormDTO(project);
                 }
                 break;
         }
     }
 
+    private async Task OnClick()
+    {
+        await DirectiveChanged.InvokeAsync(new ProjectsPosition() { Id = 0, Directive = null });
+    }
+
+    private async Task OnImageSelected(InputFileChangeEventArgs args)
+    {
+        _selectedImage = args.File;
+    }
+
     private async Task Submit()
     {
-        if (ProjectFormDTO != null)
+        if (_projectFormDTO != null)
         {
             switch (Directive)
             {
                 case "create":
-                    if (ProjectFormDTO.ImageFile != null)
+                    if (_selectedImage != null)
                     {
-                        ProjectFormDTO.PicturePath = await _fileModelService.UploadFileAsync(ProjectFormDTO.ImageFile);
+                        _projectFormDTO.PicturePath = await _fileModelService.UploadFileAsync(_selectedImage);
                     }
 
-                    await _paaPindenAPIService.CreateProjectAsync(_conversionService.ToProject(ProjectFormDTO));
+                    await _paaPindenAPIService.CreateProjectAsync(_conversionService.ToProject(_projectFormDTO));
                     break;
                 case "update":
-                    if (ProjectFormDTO.ImageFile != null)
+                    if (_selectedImage != null)
                     {
-                        if (_conversionService.ToProject(ProjectFormDTO).PicturePath == null)
+                        if (_conversionService.ToProject(_projectFormDTO).PicturePath == null)
                         {
-                            ProjectFormDTO.PicturePath = await _fileModelService.UploadFileAsync(ProjectFormDTO.ImageFile);
+                            _projectFormDTO.PicturePath = await _fileModelService.UploadFileAsync(_selectedImage);
                         }
-                        else if (ProjectFormDTO.PicturePath != null)
+                        else if (_projectFormDTO.PicturePath != null)
                         {
-                            await _fileModelService.UpdateFileAsync(ProjectFormDTO.ImageFile, ProjectFormDTO.PicturePath);
+                            await _fileModelService.UpdateFileAsync(_selectedImage, _projectFormDTO.PicturePath);
                         }
                     }
 
-                    await _paaPindenAPIService.UpdateProjectAsync(_conversionService.ToProject(ProjectFormDTO));
+                    await _paaPindenAPIService.UpdateProjectAsync(_conversionService.ToProject(_projectFormDTO));
                     break;
             }
         }
 
-        _navigationManager.NavigateTo("/projects");
+        await DirectiveChanged.InvokeAsync(new ProjectsPosition() { Id = 0, Directive = null });
     }
 }
