@@ -15,6 +15,10 @@ namespace PaaPindenAPI.Data
         public DbSet<KnittingPost> KnittingPosts { get; set; }
         public DbSet<Project> Projects { get; set; }
 
+        public DbSet<ChatRoom> ChatRooms { get; set; }
+        public DbSet<ChatMessage> ChatMessages {get; set;}
+        public DbSet<ChatPicture> ChatPictures  {get; set;}
+
         public PaaPindenContext(DbContextOptions<PaaPindenContext> options) : base(options)
         {
 
@@ -100,6 +104,11 @@ namespace PaaPindenAPI.Data
            .WithMany(u => u.Comments)
            .HasForeignKey(u => u.UserId)
            .OnDelete(DeleteBehavior.NoAction);
+
+            modelbuilder.Entity<ChatRoom>()
+                .HasMany<User>()
+                .WithMany(cm => cm.)
+            
         }
     }
 }
