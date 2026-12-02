@@ -128,11 +128,6 @@ namespace PaaPindenAPI.Data
                 .HasForeignKey(c => c.ChatId);
 
             modelbuilder.Entity<ChatPicture>().HasKey(c => c.Path);
-
-
-
-
-
         }
     }
 }
