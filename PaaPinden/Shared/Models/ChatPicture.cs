@@ -13,4 +13,3 @@ namespace Shared.Models
         public string UserId { get; set; }
     }
 }
-}

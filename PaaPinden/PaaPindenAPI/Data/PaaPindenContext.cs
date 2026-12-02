@@ -105,9 +105,9 @@ namespace PaaPindenAPI.Data
            .HasForeignKey(u => u.UserId)
            .OnDelete(DeleteBehavior.NoAction);
 
-            modelbuilder.Entity<ChatRoom>()
-                .HasMany<User>()
-                .WithMany(cm => cm.)
+            //modelbuilder.Entity<ChatRoom>()
+            //    .HasMany<User>()
+            //    .WithMany(cm => cm.)
             
         }
     }
