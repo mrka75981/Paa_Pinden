@@ -10,5 +10,6 @@ namespace PaaPindenBlazor.Services
         Task DeleteMessageAsync(int chatmsgId);
         Task DeletePictureAsync(string path);
         Task<List<ChatMessage>> GetMessagesAsync(int chatroomid);
+        Task<List<ChatPicture>> GetPictureAsync(int chatroomid);
     }
 }

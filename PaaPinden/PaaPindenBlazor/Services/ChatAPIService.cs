@@ -74,5 +74,15 @@ namespace PaaPindenBlazor.Services
 
             return messages;
         }
+
+        public async Task<List<ChatPicture>> GetPictureAsync(int chatroomid)
+        {
+            using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"api/chat{chatroomid}");
+            using var response = await httpClient.SendAsync(request);
+            List<ChatPicture> pictures = await response.Content.ReadFromJsonAsync<List<ChatPicture>>();
+
+            return pictures;
+        }
     }
 }
