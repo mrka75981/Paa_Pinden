@@ -16,8 +16,8 @@ namespace PaaPindenAPI.Data
         public DbSet<Project> Projects { get; set; }
 
         public DbSet<ChatRoom> ChatRooms { get; set; }
-        public DbSet<ChatMessage> ChatMessages {get; set;}
-        public DbSet<ChatPicture> ChatPictures  {get; set;}
+        public DbSet<ChatMessage> ChatMessages { get; set; }
+        public DbSet<ChatPicture> ChatPictures { get; set; }
 
         public PaaPindenContext(DbContextOptions<PaaPindenContext> options) : base(options)
         {
@@ -106,9 +106,33 @@ namespace PaaPindenAPI.Data
            .OnDelete(DeleteBehavior.NoAction);
 
             modelbuilder.Entity<ChatRoom>()
-                .HasMany<User>()
-                .WithMany(cm => cm.)
-            
+                .HasOne<User>()
+                .WithMany(u => u.ChatRooms)
+                .HasForeignKey(u => u.UserId1)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelbuilder.Entity<ChatRoom>()
+           .HasOne<User>()
+           .WithMany(u => u.ChatRooms)
+           .HasForeignKey(u => u.UserId2)
+           .OnDelete(DeleteBehavior.NoAction);
+
+            modelbuilder.Entity<ChatMessage>()
+                .HasOne<ChatRoom>()
+                .WithMany(c => c.chatMessages)
+                .HasForeignKey(c => c.Id);
+
+            modelbuilder.Entity<ChatPicture>()
+                .HasOne<ChatRoom>()
+                .WithMany(c => c.ChatPictures)
+                .HasForeignKey(c => c.ChatId);
+
+            modelbuilder.Entity<ChatPicture>().HasKey(c => c.Path);
+
+
+
+
+
         }
     }
 }
