@@ -38,6 +38,19 @@ namespace PaaPindenBlazor.Services
             using var response = await httpClient.SendAsync(request);
         }
 
+        public async Task CreatePictureAsync(ChatPicture chatPicture)
+        {
+            using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+            var productjson = JsonSerializer.Serialize(chatPicture);
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"api/chat");
+            request.Content = new StringContent(
+                productjson,
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            using var response = await httpClient.SendAsync(request);
+        }
+
         public async Task DeleteMessageAsync(int chatmsgId)
         {
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
