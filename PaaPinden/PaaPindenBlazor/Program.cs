@@ -21,6 +21,7 @@ namespace PaaPindenBlazor
 
             builder.Services.AddScoped<IIdentityAPIService, IdentityAPIService>();
             builder.Services.AddScoped<IPaaPindenAPIService, PaaPindenAPIService>();
+            builder.Services.AddScoped<IChatAPIService, ChatAPIService>();
             builder.Services.AddScoped<IFileModelService, FileModelService>();
             builder.Services.AddScoped<IConversionService, ConversionService>();
 
