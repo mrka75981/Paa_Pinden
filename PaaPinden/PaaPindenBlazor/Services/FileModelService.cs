@@ -21,8 +21,14 @@ namespace PaaPindenBlazor.Services
 
             int imageNameNum = 1;
             string imageName = $"{imageNameNum}";
-            List<string> imageNames = Directory.GetFiles(_folderPath)
-                .Select(s => s.Split('.').First()) //got rid of the file extension. 
+            List<List<string>> splitImageFilePath = Directory.GetFiles(_folderPath)
+                .Select(s => s.Split('.').ToList())
+                .ToList(); 
+            List<string> imageNames = splitImageFilePath
+                .Select(s => {
+                    int count = s.Count;
+                    return s[s.Count - 2];
+                })//got rid of the file extension. 
                 .Select(s => s.Split('\\').Last()) //got rid of the path thereto. 
                 .ToList();
             while (imageNames.Contains(imageName))
