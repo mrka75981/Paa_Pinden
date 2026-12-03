@@ -4,6 +4,7 @@
 @rendermode InteractiveServer
 @inject ISnackbar Snackbar
 @inject NavigationManager NavigationManager
+@inject IFileModelService FileModelService
 
 @{
     var orderedGroups = messages
@@ -11,22 +12,47 @@
         .GroupBy(m => m.UserId)
         .ToList();
 
+    var orderedPictures = chatPictures
+        .OrderByDirection(SortDirection.Ascending, p => p.Timestamp)
+        .GroupBy(p => p.UserId)
+        .ToList();
 
-    for (int i = 0; i < orderedGroups.Count; i++)
+    var joinedGroups = orderedGroups
+        .GroupJoin(
+            orderedPictures,
+            messageGroup => messageGroup.Key,
+            pictureGroup => pictureGroup.Key,
+            (messageGroup, pictureGroups) => new
+            {
+                Messages = messageGroup,
+                Pictures = pictureGroups.SelectMany(pictureGroup => pictureGroup)
+            })
+        .ToList();
+
+    for (int i = 0; i < joinedGroups.Count; i++)
     {
-        var group = orderedGroups[i];
+        var group = joinedGroups[i];
+        var firstMessage = group.Messages.First();
         var position = i == 0 ? MudX.ChatBubblePosition.Start : MudX.ChatBubblePosition.End;
         <MudXChat ChatPosition="@position">
-            <MudAvatar>@group.First().UserId</MudAvatar>
-            <MudXChatHeader Name="@group.Key" Time="@group.First().Timestamp.ToShortTimeString()" />
-            @foreach (var message in group.OrderByDirection(SortDirection.Ascending, m => m.UserId))
+            <MudAvatar>@group.Messages.Key</MudAvatar>
+            <MudXChatHeader Name="@group.Messages.Key" Time="@firstMessage.Timestamp.ToShortTimeString()" />
+            @foreach (var message in group.Messages.OrderByDirection(SortDirection.Ascending, m => m.Timestamp))
             {
                 <MudXChatBubble OnClick="(MouseEventArgs args) => ClickMessage(args, message)"
                                 OnContextClick="(MouseEventArgs args) => RightClickMessage(args, message)">
                     @message.Text
                     <br />
                     @message.Timestamp.ToShortTimeString()
-                </MudXChatBubble>   
+                </MudXChatBubble>
+            }
+            @foreach (var picture in group.Pictures)
+            {
+                <MudXChatBubble>
+                    <img src="@picture.Path" alt="Chat image" />
+                    <br />
+                    @picture.Timestamp.ToShortTimeString()
+                </MudXChatBubble>
             }
         </MudXChat>
     }
@@ -34,20 +60,24 @@
 
 <div>
     <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
-    <button @onclick="SendMessage">Send</button>
+    <button @onclick="SendMessage">Send</button> 
+    <InputFile OnChange="OnImageSelected" accept="image/*">Vælg fil</InputFile>
+    
 </div>
 
 @code {
-#nullable enable
+    #nullable enable
     private List<ChatMessage> messages = new List<ChatMessage>()
     {
         new ChatMessage { Id = 1, ChatId = 1, Text = "", Timestamp = DateTime.Parse("12:37"), UserId = "user1" },
         new ChatMessage { Id = 1, ChatId = 1, Text = "", Timestamp = DateTime.Parse("12:37"), UserId = "user2" }
     };
+    private List<ChatPicture> chatPictures = new List<ChatPicture>(); 
     private ChatMessage? _selectedMessage;
     private MudMenu? _contextMenu;
     private string? MessageInput;
     private HubConnection? hubConnection;
+    private IBrowserFile? _selectedfile;
 
     protected override async Task OnInitializedAsync()
     {
@@ -59,6 +89,12 @@
         hubConnection.On<string, string>("ReceiveMessage", (user, message) =>
         {
             messages.Add(new ChatMessage { Text = message, UserId = user, Timestamp = DateTime.Now });
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<string, string>("ReceiveImage", (user, path) =>
+        {
+            chatPictures.Add(new ChatPicture { Path = path, UserId = user, Timestamp = DateTime.Now });
             InvokeAsync(StateHasChanged);
         });
 
@@ -84,10 +120,23 @@
 
     private async Task SendMessage()
     {
-        if (!string.IsNullOrEmpty(messages[0].UserId) && !string.IsNullOrEmpty(MessageInput) && hubConnection is not null)
+        if (hubConnection is null || string.IsNullOrEmpty(messages[0].UserId))
+        {
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(MessageInput))
         {
             await hubConnection.SendAsync("SendMessage", messages[0].UserId, MessageInput);
             MessageInput = string.Empty;
+        }
+
+        if (_selectedfile is not null)
+        {
+            var uploadedFilePath = await FileModelService.UploadFileAsync(_selectedfile);
+            var imageUrl = await FileModelService.GetFilePathWithVersionAsync(uploadedFilePath);
+            await hubConnection.SendAsync("SendImage", messages[0].UserId, imageUrl);
+            _selectedfile = null;
         }
     }
 
@@ -105,5 +154,10 @@
         {
             await hubConnection.DisposeAsync();
         }
+    } 
+
+    private async Task OnImageSelected(InputFileChangeEventArgs args)
+    {
+        _selectedfile = args.File;
     }
 }
