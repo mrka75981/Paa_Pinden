@@ -318,7 +318,7 @@ namespace PaaPindenAPI.Migrations
 
                     b.HasIndex("ChatId");
 
-                    b.ToTable("Chat_RoomMessage");
+                    b.ToTable("Chat_RoomMessages");
                 });
 
             modelBuilder.Entity("Shared.Models.ChatRoom_Pictures", b =>
@@ -333,7 +333,7 @@ namespace PaaPindenAPI.Migrations
 
                     b.HasIndex("ChatId");
 
-                    b.ToTable("Chat_RoomPicture");
+                    b.ToTable("Chat_RoomPictures");
                 });
 
             modelBuilder.Entity("Shared.Models.Comment", b =>

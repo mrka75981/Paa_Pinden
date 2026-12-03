@@ -18,8 +18,8 @@ namespace PaaPindenAPI.Data
         public DbSet<ChatRoom> ChatRooms { get; set; }
         public DbSet<ChatMessage> ChatMessages { get; set; }
         public DbSet<ChatPicture> ChatPictures { get; set; }
-        public DbSet<ChatRoom_Message> Chat_RoomMessage {get;set;}
-        public DbSet<ChatRoom_Pictures> Chat_RoomPicture { get; set; }
+        public DbSet<ChatRoom_Message> Chat_RoomMessages {get;set;}
+        public DbSet<ChatRoom_Pictures> Chat_RoomPictures { get; set; }
         public PaaPindenContext(DbContextOptions<PaaPindenContext> options) : base(options)
         {
 

@@ -245,7 +245,7 @@ namespace PaaPindenAPI.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Chat_RoomMessage",
+                name: "Chat_RoomMessages",
                 columns: table => new
                 {
                     MessageId = table.Column<int>(type: "int", nullable: false),
@@ -253,15 +253,15 @@ namespace PaaPindenAPI.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Chat_RoomMessage", x => x.MessageId);
+                    table.PrimaryKey("PK_Chat_RoomMessages", x => x.MessageId);
                     table.ForeignKey(
-                        name: "FK_Chat_RoomMessage_ChatMessages_MessageId",
+                        name: "FK_Chat_RoomMessages_ChatMessages_MessageId",
                         column: x => x.MessageId,
                         principalTable: "ChatMessages",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Chat_RoomMessage_ChatRooms_ChatId",
+                        name: "FK_Chat_RoomMessages_ChatRooms_ChatId",
                         column: x => x.ChatId,
                         principalTable: "ChatRooms",
                         principalColumn: "Id",
@@ -269,7 +269,7 @@ namespace PaaPindenAPI.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Chat_RoomPicture",
+                name: "Chat_RoomPictures",
                 columns: table => new
                 {
                     Path = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -277,9 +277,9 @@ namespace PaaPindenAPI.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Chat_RoomPicture", x => x.Path);
+                    table.PrimaryKey("PK_Chat_RoomPictures", x => x.Path);
                     table.ForeignKey(
-                        name: "FK_Chat_RoomPicture_ChatRooms_ChatId",
+                        name: "FK_Chat_RoomPictures_ChatRooms_ChatId",
                         column: x => x.ChatId,
                         principalTable: "ChatRooms",
                         principalColumn: "Id",
@@ -351,9 +351,9 @@ namespace PaaPindenAPI.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ChatPictures_Chat_RoomPicture_Path",
+                        name: "FK_ChatPictures_Chat_RoomPictures_Path",
                         column: x => x.Path,
-                        principalTable: "Chat_RoomPicture",
+                        principalTable: "Chat_RoomPictures",
                         principalColumn: "Path",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -444,13 +444,13 @@ namespace PaaPindenAPI.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Chat_RoomMessage_ChatId",
-                table: "Chat_RoomMessage",
+                name: "IX_Chat_RoomMessages_ChatId",
+                table: "Chat_RoomMessages",
                 column: "ChatId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Chat_RoomPicture_ChatId",
-                table: "Chat_RoomPicture",
+                name: "IX_Chat_RoomPictures_ChatId",
+                table: "Chat_RoomPictures",
                 column: "ChatId");
 
             migrationBuilder.CreateIndex(
@@ -524,7 +524,7 @@ namespace PaaPindenAPI.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "Chat_RoomMessage");
+                name: "Chat_RoomMessages");
 
             migrationBuilder.DropTable(
                 name: "ChatPictures");
@@ -548,7 +548,7 @@ namespace PaaPindenAPI.Migrations
                 name: "ChatMessages");
 
             migrationBuilder.DropTable(
-                name: "Chat_RoomPicture");
+                name: "Chat_RoomPictures");
 
             migrationBuilder.DropTable(
                 name: "Contents");

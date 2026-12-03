@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PaaPindenAPI.Repositories;
 using Shared.Models;
+using Shared.DTOs;
 
 namespace PaaPindenAPI.Controllers
 {
@@ -17,33 +18,67 @@ namespace PaaPindenAPI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateChatRoomAsync(ChatRoom chatRoom)
+        public async Task<IActionResult> CreateChatRoomAsync(ChatRoomDTO chatRoomDTO)
         {
-            if (chatRoom == null)
+            if (chatRoomDTO == null)
             {
                 return BadRequest();
             }
+
+            ChatRoom chatRoom = new ChatRoom()
+            {
+                UserId1 = chatRoomDTO.UserId1,
+                UserId2 = chatRoomDTO.UserId2
+            };
             await _chatRepository.CreateChatRoomAsync(chatRoom);
             return Ok();
         }
 
         [HttpPost("/ChatMessage")]
-        public async Task<IActionResult> CreateChatMessageAsync(ChatMessage chatMessage)
+        public async Task<IActionResult> CreateChatMessageAsync(ChatMessageDTO chatMessageDTO)
         {
-            if (chatMessage == null)
+            if (chatMessageDTO == null)
             {
                 return BadRequest();
             }
+
+            ChatMessage chatMessage = new()
+            {
+                Text = chatMessageDTO.Text,
+                UserId = chatMessageDTO.UserId,
+                Timestamp = chatMessageDTO.Timestamp
+            };
+            ChatRoom_Message chatRoom_Message = new()
+            {
+                ChatId = chatMessageDTO.ChatRoomId
+            };
+            chatMessage.LinkChatRoomMessage = chatRoom_Message;
+
             await _chatRepository.CreateMessageAsync(chatMessage);
             return Ok();
         }
         [HttpPost("/ChatPicture")]
-        public async Task<IActionResult> CreateChatPictureAsync(ChatPicture chatPicture)
+        public async Task<IActionResult> CreateChatPictureAsync(ChatPictureDTO chatPictureDTO)
         {
-            if (chatPicture == null)
+            if (chatPictureDTO == null)
             {
                 return BadRequest();
             }
+
+            ChatPicture chatPicture  = new()
+            {
+                Path = chatPictureDTO.Path,
+                UserId = chatPictureDTO.UserId,
+                Timestamp = chatPictureDTO.Timestamp
+            };
+            ChatRoom_Pictures chatRoom_Pictures = new()
+            {
+                ChatId = chatPictureDTO.ChatRoomId,
+                Path = chatPictureDTO.Path
+            };
+            chatPicture.LinkChatRoomPicture = chatRoom_Pictures;
+
+
             await _chatRepository.CreateChatPicture(chatPicture);
             return Ok();
         }
