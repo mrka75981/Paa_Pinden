@@ -2,23 +2,48 @@
 @using PaaPindenAPI.Data;
 @inject ISearchService SearchService
 @rendermode InteractiveServer
-<div class="container" style="margin-top: 50px;">
+<div class="container align-content-center row-gap-3" style="margin-top: 50px; min-height: 500px; align-items: center;">
+    <div class="d-flex justify-content-center" style="padding: 20px 0px 50px 0px">
+        <SearchBar></SearchBar>
+    </div>
+
     <h3 style="text-align: center;">Du søgte efter "@SearchService.SearchTerm":</h3>
 
-
-    <div class="card accordion" style="min-height: 200px; padding: 25px;">
-        <h4>Brugere:</h4>
-        <div class="d-flex align-content-center gap-5">
-            @foreach (var user in users)
-            {
-                <FoundUser user="user"/>
-            }
-        </div>
-    </div>
-    @foreach (KnittingPost post in knittingPosts)
+    @if (users.Count >= 0 && knittingPosts.Count >= 0)
     {
-        <PostTemplate />
+        <div class="card accordion" style="min-height: 200px; padding: 25px; margin: 25px;">
+            <h5>Brugere:</h5>
+            <div class="d-flex align-content-center gap-5">
+                @if (users.Count <= 0)
+                {
+                    <h4 style="text-align:center; margin-top: 50px;">Ingen brugere fundet med søgning "@searchTerm"...</h4>
+                }
+                else
+                {
+                    @foreach (var user in users)
+                    {
+                        <FoundUser user="user" />
+                    }
+                }
+            </div>
+        </div>
+        @if (knittingPosts.Count <= 0)
+        {
+            <h4 style="text-align:center; margin-top: 50px;">Ingen opslag fundet med søgning "@searchTerm"...</h4>
+        }
+        else
+        {
+            @foreach (KnittingPost post in knittingPosts)
+            {
+                <PostTemplate />
+            }
+        }
     }
+    else
+    {
+        <h3>Intet fundet på denne søgning</h3>
+    }
+    
 </div>
 
 @code {

@@ -46,7 +46,7 @@ namespace PaaPindenBlazor.Services
 
             for (int i = 0; i < terms.Length; i++)
             {
-                List<User> foundUsers = users.Where(u => u.UserName == terms[i]).ToList();
+                List<User> foundUsers = users.Where(u => u.UserName.ToLower().Contains(terms[i]) || u.Email.ToLower().Contains(terms[i])).ToList();
                 foreach (User user in foundUsers)
                 {
                     if (!found.Contains(user))

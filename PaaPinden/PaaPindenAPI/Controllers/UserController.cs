@@ -14,10 +14,17 @@ namespace PaaPindenAPI.Controllers
             _userRepository = userRepository;
         }
 
-        [HttpGet()]
+        [HttpGet]
         public async Task<IActionResult> GetUsersAsync()
         {
             var users = await _userRepository.GetUsersAsync();
+            return Ok(users);
+        }
+
+        [HttpGet("/{userId}")]
+        public async Task<IActionResult> GetUserAsync(string userId)
+        {
+            var users = await _userRepository.GetUserAsync(userId);
             return Ok(users);
         }
     }

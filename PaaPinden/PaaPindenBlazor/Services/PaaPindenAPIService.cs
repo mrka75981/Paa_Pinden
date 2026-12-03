@@ -166,7 +166,10 @@ namespace PaaPindenBlazor.Services
 
         public async Task<User> GetUserAsync(string userId)
         {
-            throw new NotImplementedException();
+            using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"api/User/{userId}");
+            using var response = await httpClient.SendAsync(request);
+            return await response.Content.ReadFromJsonAsync<User>();
         }
 
         public async Task<List<User>> GetUsersAsync()
@@ -174,9 +177,7 @@ namespace PaaPindenBlazor.Services
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
             using var request = new HttpRequestMessage(HttpMethod.Get, $"api/User");
             using var response = await httpClient.SendAsync(request);
-            List<User> users = await response.Content.ReadFromJsonAsync<List<User>>();
-            
-            return users;
+            return await response.Content.ReadFromJsonAsync<List<User>>();
         }
     }
 }
