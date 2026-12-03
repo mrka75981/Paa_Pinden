@@ -1,11 +1,10 @@
+using Azure;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PaaPindenAPI.Data;
 using PaaPindenBlazor.DTOs;
 using PaaPindenBlazor.Services;
-using PaaPindenBlazor.Services.AuthServices;
-using Shared.DTOs;
 using Shared.Models;
 using System.Net.Http.Json;
 using Tests.AuthServices;
@@ -15,11 +14,11 @@ namespace Tests;
 [TestClass]
 public class PaaPindenAPIServiceProjectUnitTests
 {
+    private string? _userId;
     private const string _testEmail = "kaede@weeb.dk";
     private const string _testPassword = "Asd!123";
 
     private PaaPindenContext? _paaPindenContextTest;
-    private User? _testInitializeUser;
     private Project? _testInitializeProject;
     private Project? _testInitializeProject2;
     private Project? _testInitializeProject3;
@@ -55,31 +54,21 @@ public class PaaPindenAPIServiceProjectUnitTests
                 TestHeaderHandler.AccessToken = token.AccessToken;
             }
         }
+        var userInfoResponse = await httpClient.GetAsync("account/me");
+        if (userInfoResponse.IsSuccessStatusCode)
+        {
+            CurrentUserResponse? currentUserResponse = await userInfoResponse.Content.ReadFromJsonAsync<CurrentUserResponse>();
+            if (currentUserResponse != null)
+            {
+                _userId = currentUserResponse.UserId;
+            }
+        }
 
         await DatabaseInit();
     }
 
     private async Task DatabaseInit()
     {
-        _testInitializeUser = new User()
-        {
-            Id = "84cd148c-e055-4d01-8a32-d06e7489e2a3",
-            UserName = "test",
-            NormalizedUserName = "TEST",
-            Email = "test@test.test",
-            NormalizedEmail = "TEST@TEST.TEST",
-            EmailConfirmed = true,
-            PasswordHash = "AQAAAAIAAYagAAAAEDU5ss3/xPgY9SmYXgjbzqrnwgKE4cQpHkYP+zu0cfUKVes0+fsTo/Y1micgg+lFrQ==",
-            SecurityStamp = "E6PKSVRQKLTX6JM23QOOG7NSEMZAT47O",
-            ConcurrencyStamp = "451190ea-b605-4320-980a-6b863f169b73",
-            PhoneNumber = null,
-            PhoneNumberConfirmed = false,
-            TwoFactorEnabled = false,
-            LockoutEnd = null,
-            LockoutEnabled = true,
-            AccessFailedCount = 0
-        };
-
         _testInitializeProject = new Project()
         {
             Title = "First Project",
@@ -89,7 +78,7 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "Test Recipe",
             Round = 10,
             Stitch = 20,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
         
         _testInitializeProject2 = new Project()
@@ -101,7 +90,7 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "Also Test Recipe",
             Round = 12,
             Stitch = 22,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
 
         _testInitializeProject3 = new Project()
@@ -113,7 +102,7 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "Also Test Recipe",
             Round = 12,
             Stitch = 22,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
 
         _paaPindenContextTest.Projects.Add(_testInitializeProject);
@@ -148,7 +137,7 @@ public class PaaPindenAPIServiceProjectUnitTests
     public async Task GetUserProjectsAsync()
     {
         // Arrange
-        string userId = _testInitializeUser.Id;
+        string userId = _userId;
 
         // Act
         List<Project> userProjects = await _paaPindenAPIService.GetUserProjectsAsync(userId);
@@ -156,22 +145,22 @@ public class PaaPindenAPIServiceProjectUnitTests
         // Assert
         Assert.IsNotNull(userProjects);
         Assert.IsTrue(userProjects.Count > 0);
-        Assert.AreEqual(_testInitializeProject.Title, userProjects[1].Title);
-        Assert.AreEqual(_testInitializeProject.Note, userProjects[1].Note);
-        Assert.AreEqual(_testInitializeProject.Needle, userProjects[1].Needle);
-        Assert.AreEqual(_testInitializeProject.YarnType, userProjects[1].YarnType);
-        Assert.AreEqual(_testInitializeProject.Recipe, userProjects[1].Recipe);
-        Assert.AreEqual(_testInitializeProject.Round, userProjects[1].Round);
-        Assert.AreEqual(_testInitializeProject.Stitch, userProjects[1].Stitch);
-        Assert.AreEqual(_testInitializeProject.UserId, userProjects[1].UserId);
-        Assert.AreEqual(_testInitializeProject2.Title, userProjects[2].Title);
-        Assert.AreEqual(_testInitializeProject2.Note, userProjects[2].Note);
-        Assert.AreEqual(_testInitializeProject2.Needle, userProjects[2].Needle);
-        Assert.AreEqual(_testInitializeProject2.YarnType, userProjects[2].YarnType);
-        Assert.AreEqual(_testInitializeProject2.Recipe, userProjects[2].Recipe);
-        Assert.AreEqual(_testInitializeProject2.Round, userProjects[2].Round);
-        Assert.AreEqual(_testInitializeProject2.Stitch, userProjects[2].Stitch);
-        Assert.AreEqual(_testInitializeProject2.UserId, userProjects[2].UserId);
+        Assert.AreEqual(_testInitializeProject.Title, userProjects[0].Title);
+        Assert.AreEqual(_testInitializeProject.Note, userProjects[0].Note);
+        Assert.AreEqual(_testInitializeProject.Needle, userProjects[0].Needle);
+        Assert.AreEqual(_testInitializeProject.YarnType, userProjects[0].YarnType);
+        Assert.AreEqual(_testInitializeProject.Recipe, userProjects[0].Recipe);
+        Assert.AreEqual(_testInitializeProject.Round, userProjects[0].Round);
+        Assert.AreEqual(_testInitializeProject.Stitch, userProjects[0].Stitch);
+        Assert.AreEqual(_testInitializeProject.UserId, userProjects[0].UserId);
+        Assert.AreEqual(_testInitializeProject2.Title, userProjects[1].Title);
+        Assert.AreEqual(_testInitializeProject2.Note, userProjects[1].Note);
+        Assert.AreEqual(_testInitializeProject2.Needle, userProjects[1].Needle);
+        Assert.AreEqual(_testInitializeProject2.YarnType, userProjects[1].YarnType);
+        Assert.AreEqual(_testInitializeProject2.Recipe, userProjects[1].Recipe);
+        Assert.AreEqual(_testInitializeProject2.Round, userProjects[1].Round);
+        Assert.AreEqual(_testInitializeProject2.Stitch, userProjects[1].Stitch);
+        Assert.AreEqual(_testInitializeProject2.UserId, userProjects[1].UserId);
     }
 
     [TestMethod]
@@ -187,7 +176,7 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "New Test Recipe",
             Round = 12,
             Stitch = 10,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
 
         // Act
@@ -220,7 +209,7 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "Updated Test Recipe",
             Round = 15,
             Stitch = 12,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
 
         // Act
