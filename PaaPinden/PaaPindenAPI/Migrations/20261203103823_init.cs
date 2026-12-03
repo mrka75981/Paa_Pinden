@@ -157,6 +157,27 @@ namespace PaaPindenAPI.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ChatMessages",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Text = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Timestamp = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChatMessages", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ChatMessages_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ChatRooms",
                 columns: table => new
                 {
@@ -224,40 +245,41 @@ namespace PaaPindenAPI.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ChatMessages",
+                name: "Chat_RoomMessage",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false),
-                    ChatId = table.Column<int>(type: "int", nullable: false),
-                    Text = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Timestamp = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UserId = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    MessageId = table.Column<int>(type: "int", nullable: false),
+                    ChatId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ChatMessages", x => x.Id);
+                    table.PrimaryKey("PK_Chat_RoomMessage", x => x.MessageId);
                     table.ForeignKey(
-                        name: "FK_ChatMessages_ChatRooms_Id",
-                        column: x => x.Id,
+                        name: "FK_Chat_RoomMessage_ChatMessages_MessageId",
+                        column: x => x.MessageId,
+                        principalTable: "ChatMessages",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Chat_RoomMessage_ChatRooms_ChatId",
+                        column: x => x.ChatId,
                         principalTable: "ChatRooms",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "ChatPictures",
+                name: "Chat_RoomPicture",
                 columns: table => new
                 {
                     Path = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    ChatId = table.Column<int>(type: "int", nullable: false),
-                    Timestamp = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UserId = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    ChatId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ChatPictures", x => x.Path);
+                    table.PrimaryKey("PK_Chat_RoomPicture", x => x.Path);
                     table.ForeignKey(
-                        name: "FK_ChatPictures_ChatRooms_ChatId",
+                        name: "FK_Chat_RoomPicture_ChatRooms_ChatId",
                         column: x => x.ChatId,
                         principalTable: "ChatRooms",
                         principalColumn: "Id",
@@ -308,6 +330,31 @@ namespace PaaPindenAPI.Migrations
                         column: x => x.KnittingPostId,
                         principalTable: "KnittingPosts",
                         principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ChatPictures",
+                columns: table => new
+                {
+                    Path = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Timestamp = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChatPictures", x => x.Path);
+                    table.ForeignKey(
+                        name: "FK_ChatPictures_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ChatPictures_Chat_RoomPicture_Path",
+                        column: x => x.Path,
+                        principalTable: "Chat_RoomPicture",
+                        principalColumn: "Path",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -397,9 +444,24 @@ namespace PaaPindenAPI.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ChatPictures_ChatId",
-                table: "ChatPictures",
+                name: "IX_Chat_RoomMessage_ChatId",
+                table: "Chat_RoomMessage",
                 column: "ChatId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Chat_RoomPicture_ChatId",
+                table: "Chat_RoomPicture",
+                column: "ChatId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChatMessages_UserId",
+                table: "ChatMessages",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChatPictures_UserId",
+                table: "ChatPictures",
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ChatRooms_UserId2",
@@ -462,7 +524,7 @@ namespace PaaPindenAPI.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "ChatMessages");
+                name: "Chat_RoomMessage");
 
             migrationBuilder.DropTable(
                 name: "ChatPictures");
@@ -483,10 +545,16 @@ namespace PaaPindenAPI.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "ChatRooms");
+                name: "ChatMessages");
+
+            migrationBuilder.DropTable(
+                name: "Chat_RoomPicture");
 
             migrationBuilder.DropTable(
                 name: "Contents");
+
+            migrationBuilder.DropTable(
+                name: "ChatRooms");
 
             migrationBuilder.DropTable(
                 name: "KnittingPosts");

@@ -18,7 +18,8 @@ namespace PaaPindenAPI.Data
         public DbSet<ChatRoom> ChatRooms { get; set; }
         public DbSet<ChatMessage> ChatMessages { get; set; }
         public DbSet<ChatPicture> ChatPictures { get; set; }
-
+        public DbSet<ChatRoom_Message> Chat_RoomMessage {get;set;}
+        public DbSet<ChatRoom_Pictures> Chat_RoomPicture { get; set; }
         public PaaPindenContext(DbContextOptions<PaaPindenContext> options) : base(options)
         {
 
@@ -118,16 +119,48 @@ namespace PaaPindenAPI.Data
            .OnDelete(DeleteBehavior.NoAction);
 
             modelbuilder.Entity<ChatMessage>()
-                .HasOne<ChatRoom>()
-                .WithMany(c => c.chatMessages)
-                .HasForeignKey(c => c.Id);
+                .HasOne<User>()
+                .WithMany(c => c.ChatMessages)
+                .HasForeignKey(c => c.UserId);
 
             modelbuilder.Entity<ChatPicture>()
-                .HasOne<ChatRoom>()
+                .HasOne<User>()
                 .WithMany(c => c.ChatPictures)
-                .HasForeignKey(c => c.ChatId);
+                .HasForeignKey(c => c.UserId);
 
             modelbuilder.Entity<ChatPicture>().HasKey(c => c.Path);
+
+            modelbuilder.Entity<ChatRoom_Message>(entity =>
+            {
+                entity.HasKey(e => e.MessageId);
+
+                entity.HasOne(e => e.ChatMessage)
+                .WithOne(c => c.LinkChatRoomMessage)
+                .HasForeignKey<ChatRoom_Message>(e => e.MessageId)
+                .IsRequired();
+
+                entity.HasOne(e => e.ChatRoom)
+                .WithMany(p => p.ChatMessages)
+                .HasForeignKey(p => p.ChatId)
+                .IsRequired();
+            });
+
+            modelbuilder.Entity<ChatRoom_Pictures>(entity =>
+            {
+                entity.HasKey(e => e.Path);
+
+                entity.HasOne(e => e.ChatPicture)
+                .WithOne(c => c.LinkChatRoomPicture)
+                .HasForeignKey<ChatPicture>(e => e.Path)
+                .IsRequired();
+
+                entity.HasOne(e => e.ChatRoom)
+                .WithMany(p => p.ChatPictures)
+                .HasForeignKey(p => p.ChatId)
+                .IsRequired();
+            });
+
+
         }
     }
 }

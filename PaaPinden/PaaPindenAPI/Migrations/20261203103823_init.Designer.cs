@@ -12,7 +12,7 @@ using PaaPindenAPI.Data;
 namespace PaaPindenAPI.Migrations
 {
     [DbContext(typeof(PaaPindenContext))]
-    [Migration("20261202113110_init")]
+    [Migration("20261203103823_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -244,10 +244,10 @@ namespace PaaPindenAPI.Migrations
             modelBuilder.Entity("Shared.Models.ChatMessage", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<int>("ChatId")
-                        .HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Text")
                         .IsRequired()
@@ -258,9 +258,11 @@ namespace PaaPindenAPI.Migrations
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("ChatMessages");
                 });
@@ -270,19 +272,16 @@ namespace PaaPindenAPI.Migrations
                     b.Property<string>("Path")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("ChatId")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("Timestamp")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Path");
 
-                    b.HasIndex("ChatId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("ChatPictures");
                 });
@@ -308,6 +307,36 @@ namespace PaaPindenAPI.Migrations
                     b.HasIndex("UserId2");
 
                     b.ToTable("ChatRooms");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Message", b =>
+                {
+                    b.Property<int>("MessageId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ChatId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MessageId");
+
+                    b.HasIndex("ChatId");
+
+                    b.ToTable("Chat_RoomMessage");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Pictures", b =>
+                {
+                    b.Property<string>("Path")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ChatId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Path");
+
+                    b.HasIndex("ChatId");
+
+                    b.ToTable("Chat_RoomPicture");
                 });
 
             modelBuilder.Entity("Shared.Models.Comment", b =>
@@ -533,20 +562,28 @@ namespace PaaPindenAPI.Migrations
 
             modelBuilder.Entity("Shared.Models.ChatMessage", b =>
                 {
-                    b.HasOne("Shared.Models.ChatRoom", null)
-                        .WithMany("chatMessages")
-                        .HasForeignKey("Id")
+                    b.HasOne("PaaPindenAPI.Data.User", null)
+                        .WithMany("ChatMessages")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
             modelBuilder.Entity("Shared.Models.ChatPicture", b =>
                 {
-                    b.HasOne("Shared.Models.ChatRoom", null)
-                        .WithMany("ChatPictures")
-                        .HasForeignKey("ChatId")
+                    b.HasOne("Shared.Models.ChatRoom_Pictures", "LinkChatRoomPicture")
+                        .WithOne("ChatPicture")
+                        .HasForeignKey("Shared.Models.ChatPicture", "Path")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("PaaPindenAPI.Data.User", null)
+                        .WithMany("ChatPictures")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LinkChatRoomPicture");
                 });
 
             modelBuilder.Entity("Shared.Models.ChatRoom", b =>
@@ -556,6 +593,36 @@ namespace PaaPindenAPI.Migrations
                         .HasForeignKey("UserId2")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Message", b =>
+                {
+                    b.HasOne("Shared.Models.ChatRoom", "ChatRoom")
+                        .WithMany("ChatMessages")
+                        .HasForeignKey("ChatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Shared.Models.ChatMessage", "ChatMessage")
+                        .WithOne("LinkChatRoomMessage")
+                        .HasForeignKey("Shared.Models.ChatRoom_Message", "MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChatMessage");
+
+                    b.Navigation("ChatRoom");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Pictures", b =>
+                {
+                    b.HasOne("Shared.Models.ChatRoom", "ChatRoom")
+                        .WithMany("ChatPictures")
+                        .HasForeignKey("ChatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChatRoom");
                 });
 
             modelBuilder.Entity("Shared.Models.Comment", b =>
@@ -620,6 +687,10 @@ namespace PaaPindenAPI.Migrations
 
             modelBuilder.Entity("PaaPindenAPI.Data.User", b =>
                 {
+                    b.Navigation("ChatMessages");
+
+                    b.Navigation("ChatPictures");
+
                     b.Navigation("ChatRooms");
 
                     b.Navigation("Comments");
@@ -629,11 +700,23 @@ namespace PaaPindenAPI.Migrations
                     b.Navigation("Projects");
                 });
 
+            modelBuilder.Entity("Shared.Models.ChatMessage", b =>
+                {
+                    b.Navigation("LinkChatRoomMessage")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Shared.Models.ChatRoom", b =>
                 {
-                    b.Navigation("ChatPictures");
+                    b.Navigation("ChatMessages");
 
-                    b.Navigation("chatMessages");
+                    b.Navigation("ChatPictures");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Pictures", b =>
+                {
+                    b.Navigation("ChatPicture")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Shared.Models.Content", b =>
