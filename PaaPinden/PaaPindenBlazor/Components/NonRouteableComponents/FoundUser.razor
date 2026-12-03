@@ -1,17 +1,26 @@
-﻿@using PaaPindenAPI.Data
+﻿@inject NavigationManager Navigation
+@using System.Text
+@using System.Text.Json
+@using PaaPindenAPI.Data
 
-
-<div>
+<button type="button" class="PindenFont btn btn-lg btn-block" style="background-color: #e8aeb5; width: 150px; height: 180px;" @onclick="NavigateToUser">
     <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
          class="rounded-circle"
          height="100"
+         width="100"
          alt="Profile Picture"
          loading="lazy" />
-    <h5>@user.UserName</h5>
-</div>
-
+    <h5>@User.UserName</h5>
+</button>
 
 @code {
     [Parameter]
-    public User user { get; set; }
+    public User User { get; set; } = default!;
+
+    private void NavigateToUser()
+    {
+        var jsonUser = JsonSerializer.Serialize(User);
+        var encodedUserUrl = Convert.ToBase64String(Encoding.UTF8.GetBytes(jsonUser));
+        Navigation.NavigateTo($"/founduser?user={Uri.EscapeDataString(encodedUserUrl)}");
+    }
 }

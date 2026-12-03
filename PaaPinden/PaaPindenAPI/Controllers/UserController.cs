@@ -21,7 +21,7 @@ namespace PaaPindenAPI.Controllers
             return Ok(users);
         }
 
-        [HttpGet("/{userId}")]
+        [HttpGet("{userId}")]
         public async Task<IActionResult> GetUserAsync(string userId)
         {
             var users = await _userRepository.GetUserAsync(userId);

@@ -14,9 +14,15 @@ namespace PaaPindenAPI.Repositories
             _paaPindenContext = paaPindenContext;
         }
 
-        public Task<User> GetUserAsync(string userId)
+        public async Task<User> GetUserAsync(string userId)
         {
-            throw new NotImplementedException();
+            List<User> users = await _paaPindenContext.Users.ToListAsync();
+            var user = users.FirstOrDefault(u => u.Id == userId);
+            if (user == null)
+            {
+                // Do something
+            }
+            return user;
         }
 
         public async Task<List<User>> GetUsersAsync()

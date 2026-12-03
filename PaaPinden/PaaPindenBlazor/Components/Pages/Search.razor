@@ -4,7 +4,7 @@
 @rendermode InteractiveServer
 <div class="container align-content-center row-gap-3" style="margin-top: 50px; min-height: 500px; align-items: center;">
     <div class="d-flex justify-content-center" style="padding: 20px 0px 50px 0px">
-        <SearchBar></SearchBar>
+        <SearchBar/>
     </div>
 
     <h3 style="text-align: center;">Du søgte efter "@SearchService.SearchTerm":</h3>
@@ -22,7 +22,7 @@
                 {
                     @foreach (var user in users)
                     {
-                        <FoundUser user="user" />
+                        <FoundUser User="user" />
                     }
                 }
             </div>
