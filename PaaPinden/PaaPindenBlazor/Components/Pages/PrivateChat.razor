@@ -1,68 +1,72 @@
 ﻿@page "/chat"
+@using Microsoft.AspNetCore.SignalR.Client
 @using MudX
+@rendermode InteractiveServer
 @inject ISnackbar Snackbar
+@inject NavigationManager NavigationManager
 
 @{
     var orderedGroups = messages
-        .OrderBy(m => m.Timestamp)
+        .OrderByDirection(SortDirection.Ascending, m => m.Timestamp)
         .GroupBy(m => m.UserId)
         .ToList();
+
 
     for (int i = 0; i < orderedGroups.Count; i++)
     {
         var group = orderedGroups[i];
         var position = i == 0 ? MudX.ChatBubblePosition.Start : MudX.ChatBubblePosition.End;
-
         <MudXChat ChatPosition="@position">
             <MudAvatar>@group.First().UserId</MudAvatar>
-            <MudXChatHeader Name="@group.Key" Time="@group.First().Timestamp.ToString()" />
-            @foreach (var message in group.OrderByDescending(m => m.UserId))
+            <MudXChatHeader Name="@group.Key" Time="@group.First().Timestamp.ToShortTimeString()" />
+            @foreach (var message in group.OrderByDirection(SortDirection.Ascending, m => m.UserId))
             {
                 <MudXChatBubble OnClick="(MouseEventArgs args) => ClickMessage(args, message)"
                                 OnContextClick="(MouseEventArgs args) => RightClickMessage(args, message)">
                     @message.Text
-                </MudXChatBubble>
+                    <br />
+                    @message.Timestamp.ToShortTimeString()
+                </MudXChatBubble>   
             }
         </MudXChat>
     }
 }
 
-<MudMenu PositionAtCursor="true" @ref="_contextMenu" id="_contextMenu">
-    <MudMenuItem Icon="@Icons.Material.Filled.Block" OnClick="@BanUser">
-        Ban @_selectedMessage?.UserId
-    </MudMenuItem>
-    <MudMenuItem Icon="@Icons.Material.Filled.Info" OnClick="@ShowHiddenInfo">
-        View Details for @_selectedMessage?.UserId
-    </MudMenuItem>
-</MudMenu>
+<div>
+    <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
+    <button @onclick="SendMessage">Send</button>
+</div>
 
 @code {
-    #nullable enable
-    private List<ChatMessage> messages = new();
+#nullable enable
+    private List<ChatMessage> messages = new List<ChatMessage>()
+    {
+        new ChatMessage { Id = 1, ChatId = 1, Text = "", Timestamp = DateTime.Parse("12:37"), UserId = "user1" },
+        new ChatMessage { Id = 1, ChatId = 1, Text = "", Timestamp = DateTime.Parse("12:37"), UserId = "user2" }
+    };
     private ChatMessage? _selectedMessage;
     private MudMenu? _contextMenu;
+    private string? MessageInput;
+    private HubConnection? hubConnection;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        messages.Add(new ChatMessage { Id = 1, ChatId = 1, Text = "første besked", Timestamp = DateTime.Parse("12:36"), UserId = "user1" });
-        messages.Add(new ChatMessage { Id = 1, ChatId = 1, Text = "anden besked", Timestamp = DateTime.Parse("12:37"), UserId = "user2" });
-    }
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
+            .Build();
 
-    private void ShowHiddenInfo()
-    {
-        if (_selectedMessage is not null)
+        // Listen to incoming messages
+        hubConnection.On<string, string>("ReceiveMessage", (user, message) =>
         {
-            Snackbar.Add($"Hidden information for {_selectedMessage.UserId}", Severity.Info);
-        }
+            messages.Add(new ChatMessage { Text = message, UserId = user, Timestamp = DateTime.Now });
+            InvokeAsync(StateHasChanged);
+        });
+
+        // Start connection
+        await hubConnection.StartAsync();
     }
 
-    private void BanUser()
-    {
-        if (_selectedMessage is not null)
-        {
-            Snackbar.Add($"{_selectedMessage.UserId} has been banned!", Severity.Error);
-        }
-    }
+
 
     private async Task RightClickMessage(MouseEventArgs args, ChatMessage message)
     {
@@ -76,5 +80,30 @@
         _selectedMessage = message;
         Snackbar.Add("Message clicked: " + message.Text, Severity.Info);
         await Task.CompletedTask;
+    }
+
+    private async Task SendMessage()
+    {
+        if (!string.IsNullOrEmpty(messages[0].UserId) && !string.IsNullOrEmpty(MessageInput) && hubConnection is not null)
+        {
+            await hubConnection.SendAsync("SendMessage", messages[0].UserId, MessageInput);
+            MessageInput = string.Empty;
+        }
+    }
+
+    private async Task SendOnEnter(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SendMessage();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
     }
 }
