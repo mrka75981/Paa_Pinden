@@ -15,79 +15,99 @@ namespace PaaPindenBlazor.Services
             _folderPath = Path.Combine(_webHostEnviroment.WebRootPath, _folderName);
         }
 
-        private string SetFilePath(IFormFile formFile)
+        private string SetFileName(IFormFile formFile)
         {
             Directory.CreateDirectory(_folderPath);
 
             int imageNameNum = 1;
             string imageName = $"{imageNameNum}";
-            List<string> imageNames = Directory.GetFiles(_folderPath)
-                .Select(s => s.Split('.').First()) //got rid of the file extension. 
+            List<List<string>> splitImageFilePath = Directory.GetFiles(_folderPath)
+                .Select(s => s.Split('.').ToList())
+                .ToList(); 
+            List<string> imageNames = splitImageFilePath
+                .Select(s => {
+                    int count = s.Count;
+                    return s[s.Count - 2];
+                })//got rid of the file extension. 
                 .Select(s => s.Split('\\').Last()) //got rid of the path thereto. 
                 .ToList();
-            while (imageNames.Contains(imageName))
+
+            while (imageNames.Contains($"{formFile.FileName.Split('.').First()}{imageName}"))
             {
                 imageNameNum++;
                 imageName = $"{imageNameNum}";
             }
 
+            string finalImageName = $"{formFile.FileName.Split('.').First()}{imageName}";
             string fileExtension = formFile.FileName.Split('.').Last();
-            return Path.Combine(_folderPath, $"{imageName}.{fileExtension}");
+            return Path.Combine($"{finalImageName}.{fileExtension}");
         }
 
-        private string SetFilePath(IBrowserFile browserFile)
+        private string SetFileName(IBrowserFile browserFile)
         {
             Directory.CreateDirectory(_folderPath);
 
             int imageNameNum = 1;
             string imageName = $"{imageNameNum}";
-            List<string> imageNames = Directory.GetFiles(_folderPath)
-                .Select(s => s.Split('.').First()) //got rid of the file extension. 
+            List<List<string>> splitImageFilePath = Directory.GetFiles(_folderPath)
+                .Select(s => s.Split('.').ToList())
+                .ToList();
+            List<string> imageNames = splitImageFilePath
+                .Select(s => {
+                    int count = s.Count;
+                    return s[s.Count - 2];
+                })//got rid of the file extension. 
                 .Select(s => s.Split('\\').Last()) //got rid of the path thereto. 
                 .ToList();
-            while (imageNames.Contains(imageName))
+
+            while (imageNames.Contains($"{browserFile.Name.Split('.').First()}{imageName}"))
             {
                 imageNameNum++;
                 imageName = $"{imageNameNum}";
             }
 
+            string finalImageName = $"{browserFile.Name.Split('.').First()}{imageName}";
             string fileExtension = browserFile.Name.Split('.').Last();
-            return Path.Combine(_folderPath, $"{imageName}.{fileExtension}");
+            return Path.Combine($"{finalImageName}.{fileExtension}");
         }
 
         public async Task<string> UploadFileAsync(IFormFile formFile)
         {
-            string filePath = SetFilePath(formFile);
+            string fileName = SetFileName(formFile);
+            string filePath = Path.Combine(_folderPath, fileName);
 
             await using var stream = new FileStream(filePath, FileMode.Create);
             await formFile.CopyToAsync(stream);
 
-            return filePath;
+            return fileName;
         }
 
         public async Task<string> UploadFileAsync(IBrowserFile browserFile)
         {
-            string filePath = SetFilePath(browserFile);
+            string fileName = SetFileName(browserFile);
+            string filePath = Path.Combine(_folderPath, fileName);
 
             await using var browserStream = browserFile.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
             await using var stream = new FileStream(filePath, FileMode.Create);
             await browserStream.CopyToAsync(stream);
 
-            return filePath;
+            return fileName;
         }
 
-        public async Task UpdateFileAsync(IFormFile formFile, string filePath)
+        public async Task UpdateFileAsync(IFormFile formFile, string fileName)
         {
             Directory.CreateDirectory(_folderPath);
+            string filePath = Path.Combine(_folderPath, fileName);
 
             File.Delete(filePath);
             await using FileStream stream = new FileStream(filePath, FileMode.Create);
             await formFile.CopyToAsync(stream);
         }
 
-        public async Task UpdateFileAsync(IBrowserFile browserFile, string filePath)
+        public async Task UpdateFileAsync(IBrowserFile browserFile, string fileName)
         {
             Directory.CreateDirectory(_folderPath);
+            string filePath = Path.Combine(_folderPath, fileName);
 
             File.Delete(filePath);
             await using var browserStream = browserFile.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
@@ -95,16 +115,19 @@ namespace PaaPindenBlazor.Services
             await browserStream.CopyToAsync(stream);
         }
 
-        public async Task<string> GetFilePathWithVersionAsync(string filePath)
+        public async Task<string> GetFilePathWithVersionAsync(string fileName)
         {
+            string filePath = Path.Combine(_folderPath, fileName);
+
             var version = File.GetLastWriteTimeUtc(filePath).Ticks;
-            string fileName = filePath.Split('\\').Last();
             return $"/{_folderName}/{fileName}?v={version}";
         }
 
-        public async Task DeleteFileAsync(string filePath)
+        public async Task DeleteFileAsync(string fileName)
         {
             Directory.CreateDirectory(_folderPath);
+            string filePath = Path.Combine(_folderPath, fileName);
+
             File.Delete(filePath);
         }
     }
