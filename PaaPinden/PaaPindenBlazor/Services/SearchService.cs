@@ -16,7 +16,20 @@ namespace PaaPindenBlazor.Services
         {
             var knittingPosts = await _paaPindenAPIService.GetAllKnittingPostAsync();
             SearchTerm = searchTerm.ToLower();
-            return knittingPosts.Where(p => p.Title.Contains(SearchTerm) || p.KnittingPostContent.Text.Contains(SearchTerm)).ToList();
+            string[] terms = SearchTerm.Split(" ");
+            List<KnittingPost> found = new List<KnittingPost>();
+            for (int i = 0; i < terms.Length; i++)
+            {
+                List<KnittingPost> foundPosts = knittingPosts.Where(p => p.Title.ToLower().Contains(terms[i]) || p.KnittingPostContent.Text.ToLower().Contains(terms[i])).ToList();
+                foreach  (KnittingPost knittingPost in foundPosts)
+                {
+                    if (!found.Contains(knittingPost))
+                    {
+                        found.Add(knittingPost);
+                    }
+                }
+            }
+            return found;
         }
 
         // TO-DO: Add search functionality for users, when users are implemented
