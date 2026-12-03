@@ -1,4 +1,6 @@
-﻿using Shared.Models;
+﻿using Microsoft.AspNetCore.Identity;
+using PaaPindenAPI.Data;
+using Shared.Models;
 
 namespace PaaPindenBlazor.Services
 {
@@ -6,6 +8,6 @@ namespace PaaPindenBlazor.Services
     {
         string SearchTerm { get; set; }
         Task<List<KnittingPost>> SearchKnittingPosts(string searchTerm);
-        //List<ApplicationUser> SearchUsers(string searchTerm);
+        Task<List<User>> SearchUser(string searchTerm);
     }
 }

@@ -1,5 +1,17 @@
-﻿<h3>FoundUser</h3>
+﻿@using PaaPindenAPI.Data
+
+
+<div>
+    <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
+         class="rounded-circle"
+         height="100"
+         alt="Profile Picture"
+         loading="lazy" />
+    <h5>@user.UserName</h5>
+</div>
+
 
 @code {
-
+    [Parameter]
+    public User user { get; set; }
 }
