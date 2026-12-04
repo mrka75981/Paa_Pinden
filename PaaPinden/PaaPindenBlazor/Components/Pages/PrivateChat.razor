@@ -1,10 +1,12 @@
 ﻿@page "/chat"
+@using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.SignalR.Client
 @using MudX
 @rendermode InteractiveServer
 @inject ISnackbar Snackbar
 @inject NavigationManager NavigationManager
 @inject IFileModelService FileModelService
+@inject SessionService SessionService
 
 @{
     var orderedGroups = messages
@@ -46,7 +48,7 @@
                     @message.Timestamp.ToShortTimeString()
                 </MudXChatBubble>
             }
-            @foreach (var picture in group.Pictures)
+            @foreach (var picture in group.Pictures.OrderByDirection(SortDirection.Ascending, p => p.Timestamp))
             {
                 <MudXChatBubble>
                     <img src="@picture.Path" alt="Chat image" />
@@ -62,15 +64,12 @@
     <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
     <button @onclick="SendMessage">Send</button> 
     <InputFile OnChange="OnImageSelected" accept="image/*">Vælg fil</InputFile>
-    
 </div>
 
 @code {
     #nullable enable
     private List<ChatMessage> messages = new List<ChatMessage>()
     {
-        new ChatMessage { Id = 1, ChatId = 1, Text = "", Timestamp = DateTime.Parse("12:37"), UserId = "user1" },
-        new ChatMessage { Id = 1, ChatId = 1, Text = "", Timestamp = DateTime.Parse("12:37"), UserId = "user2" }
     };
     private List<ChatPicture> chatPictures = new List<ChatPicture>(); 
     private ChatMessage? _selectedMessage;
@@ -78,9 +77,11 @@
     private string? MessageInput;
     private HubConnection? hubConnection;
     private IBrowserFile? _selectedfile;
+    private string? _userid;
 
     protected override async Task OnInitializedAsync()
     {
+        _userid = SessionService.Email;
         hubConnection = new HubConnectionBuilder()
             .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
             .Build();
@@ -120,14 +121,14 @@
 
     private async Task SendMessage()
     {
-        if (hubConnection is null || string.IsNullOrEmpty(messages[0].UserId))
+        if (hubConnection is null || string.IsNullOrEmpty(_userid))
         {
             return;
         }
 
         if (!string.IsNullOrEmpty(MessageInput))
         {
-            await hubConnection.SendAsync("SendMessage", messages[0].UserId, MessageInput);
+            await hubConnection.SendAsync("SendMessage", _userid, MessageInput);
             MessageInput = string.Empty;
         }
 
@@ -135,7 +136,7 @@
         {
             var uploadedFilePath = await FileModelService.UploadFileAsync(_selectedfile);
             var imageUrl = await FileModelService.GetFilePathWithVersionAsync(uploadedFilePath);
-            await hubConnection.SendAsync("SendImage", messages[0].UserId, imageUrl);
+            await hubConnection.SendAsync("SendImage", _userid, imageUrl);
             _selectedfile = null;
         }
     }
@@ -159,5 +160,5 @@
     private async Task OnImageSelected(InputFileChangeEventArgs args)
     {
         _selectedfile = args.File;
-    }
+    } 
 }
