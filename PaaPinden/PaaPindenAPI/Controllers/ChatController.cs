@@ -97,23 +97,47 @@ namespace PaaPindenAPI.Controllers
                 Id = chatRoom.Id,
                 UserId1 = chatRoom.UserId1,
                 UserId2 = chatRoom.UserId2,
+
                 Messages = chatRoom.ChatMessages?.Select(link => new ChatMessageDTO
                 {
+                    Id = link.MessageId,
                     ChatRoomId = link.ChatId,
                     Text = link.ChatMessage.Text,
                     Timestamp = link.ChatMessage.Timestamp,
                     UserId = link.ChatMessage.UserId
                 }).ToList() ?? new List<ChatMessageDTO>(),
-                Pictures = chatRoom.ChatPictures?.Select(link => new ChatPictureDTO
+
+                Pictures = chatRoom.ChatPictures?
+                .Where(link => link.ChatPicture != null)
+                .Select(link => new ChatPictureDTO
                 {
                     ChatRoomId = link.ChatId,
                     Path = link.ChatPicture.Path,
                     Timestamp = link.ChatPicture.Timestamp,
                     UserId = link.ChatPicture.UserId
-                }).ToList() ?? new List<ChatPictureDTO>()
+                })
+                .ToList() ?? new List<ChatPictureDTO>()
             };
 
             return Ok(chatRoomDTO);
+        }
+        [HttpDelete("/Message/{chatMsgId}")]
+        public async Task<IActionResult> DeleteMessageAsync(int chatMsgId)
+        {
+            if (chatMsgId <= 0)
+                return null;
+
+            await _chatRepository.DeleteMessageAsync(chatMsgId);
+            return Ok();
+        }
+        [HttpDelete("/Picture/{path}")]
+        public async Task<IActionResult> DeleteMessageAsync(string path)
+        {
+            if (path == null)
+                return null;
+
+            await _chatRepository.DeletePictureAsync(path);
+            return Ok();
         }
     }
 }
