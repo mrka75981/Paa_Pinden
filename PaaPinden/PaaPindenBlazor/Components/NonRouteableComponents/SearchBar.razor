@@ -1,9 +1,9 @@
 ﻿@inject ISearchService SearchService
 @rendermode InteractiveServer
 
-<div class="d-flex align-items-center" style="height: 40px; border: medium; width: 80%;">
-    <input id="searchInput" @bind="SearchService.SearchTerm" placeholder="Søg..." class="border-0" style="height: 40px; width: 80%; border-radius: 5px 0px 0px 5px;" />
-    <a type="button" href="/search/@SearchService.SearchTerm" onclick="Search()" class="bi bi-search btn btn-primary" style="height: 40px; width: 20%; border-radius: 0px 5px 5px 0px;"></a>
+<div class="search-bar">
+    <input id="searchInput" @bind="SearchService.SearchTerm" placeholder="Søg..." class="search-input" aria-label="Søg" />
+    <a href="/search/@SearchService.SearchTerm" class="search-submit bi bi-search" aria-label="Søg" title="Søg"></a>
 </div>
 
 @code {

@@ -89,6 +89,18 @@
     display: block;
 }
 
+.header-search ::deep .search-bar {
+    flex: 0 1 28rem;
+    width: clamp(10rem, 28vw, 18rem);
+    max-width: none;
+}
+
+@media (max-width: 640.98px) {
+    .header-search ::deep .search-bar {
+        width: clamp(13rem, 40vw, 20rem);
+    }
+}
+
 @media (min-width: 641px) {
     .navbar-toggler {
         display: none;

@@ -1,70 +1,103 @@
 ﻿@page "/search/{searchTerm}"
-@using PaaPindenAPI.Data;
+@using PaaPindenAPI.Data
+@using Shared.Models
 @inject ISearchService SearchService
 @rendermode InteractiveServer
-<div class="container align-content-center row-gap-3" style="margin-top: 50px; min-height: 500px; align-items: center;">
-    <div class="d-flex justify-content-center" style="padding: 20px 0px 50px 0px">
-        <SearchBar/>
-    </div>
 
-    <h3 style="text-align: center;">Du søgte efter "@SearchService.SearchTerm":</h3>
-
-    @if (users.Count >= 0 && knittingPosts.Count >= 0)
-    {
-        <div class="card accordion" style="min-height: 200px; padding: 25px; margin: 25px;">
-            <h5>Brugere:</h5>
-            <div class="d-flex align-content-center gap-5">
-                @if (users.Count <= 0)
-                {
-                    <h4 style="text-align:center; margin-top: 50px;">Ingen brugere fundet med søgning "@searchTerm"...</h4>
-                }
-                else
-                {
-                    @foreach (var user in users)
-                    {
-                        <FoundUser User="user" />
-                    }
-                }
-            </div>
+<main class="search-page container">
+    <header class="search-header">
+        <p class="search-eyebrow">På Pinden</p>
+        <h1>Søgeresultater</h1>
+        <p class="search-query">Resultater for <strong>"@searchTerm"</strong></p>
+        <div class="search-input-wrap">
+            <SearchBar />
         </div>
-        @if (knittingPosts.Count <= 0)
-        {
-            <h4 style="text-align:center; margin-top: 50px;">Ingen opslag fundet med søgning "@searchTerm"...</h4>
-        }
-        else
-        {
-            @foreach (KnittingPost post in knittingPosts)
-            {
-                <PostTemplate />
-            }
-        }
+    </header>
+
+    @if (isLoading)
+    {
+        <div class="search-message" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Søger efter "@searchTerm"...</span>
+        </div>
+    }
+    else if (users.Count == 0 && knittingPosts.Count == 0)
+    {
+        <section class="search-empty" aria-live="polite">
+            <span class="bi bi-search search-empty-icon" aria-hidden="true"></span>
+            <h2>Vi fandt ikke noget</h2>
+            <p>Prøv et andet søgeord, eller søg efter et brugernavn eller opslag.</p>
+        </section>
     }
     else
     {
-        <h3>Intet fundet på denne søgning</h3>
+        <div class="results-content">
+            <section class="results-section" aria-labelledby="users-heading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="users-heading">Brugere</h2>
+                    </div>
+                    <span class="result-count">@users.Count</span>
+                </div>
+                @if (users.Count == 0)
+                {
+                    <p class="category-empty">Ingen brugere matchede denne søgning.</p>
+                }
+                else
+                {
+                    <div class="user-results">
+                        @foreach (var user in users)
+                        {
+                            <FoundUser @key="user.Id" User="user" />
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="results-section" aria-labelledby="posts-heading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="posts-heading">Opslag</h2>
+                    </div>
+                    <span class="result-count">@knittingPosts.Count</span>
+                </div>
+                @if (knittingPosts.Count == 0)
+                {
+                    <p class="category-empty">Ingen opslag matchede denne søgning.</p>
+                }
+                else
+                {
+                    <div class="post-results">
+                        @foreach (var post in knittingPosts)
+                        {
+                            <PostTemplate/>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
     }
-    
-</div>
+</main>
 
 @code {
     [Parameter]
     public string searchTerm { get; set; } = string.Empty;
-    List<KnittingPost> knittingPosts = new List<KnittingPost>();
-    List<User> users = new List<User>();
+
+    private List<KnittingPost> knittingPosts = new();
+    private List<User> users = new();
+    private bool isLoading = true;
 
     protected override async Task OnParametersSetAsync()
     {
-        await LoadPage();
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadPage();
-    }
-
-    async Task LoadPage()
-    {
-        users = await SearchService.SearchUser(searchTerm);
-        knittingPosts = await SearchService.SearchKnittingPosts(searchTerm);
+        isLoading = true;
+        try
+        {
+            users = await SearchService.SearchUser(searchTerm);
+            knittingPosts = await SearchService.SearchKnittingPosts(searchTerm);
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 }

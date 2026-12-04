@@ -6,28 +6,51 @@
 @inject IPaaPindenAPIService Api
 @inject NavigationManager Navigation
 
-<div class="card justify-content-center" style="padding: 50px; margin: 60px 100px 100px 100px;">
-    
+<main class="user-page container">
     @if (User is null)
     {
-        <p class="d-flex">Loading user...</p>
+        <p class="loading-message" role="status">Loading user...</p>
     }
     else
     {
-        <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
-             class="rounded-circle d-flex"
-             height="100"
-             width="100"
-             alt="Profile Picture"
-             loading="lazy" />
-        <h4 class="d-flex">@User.UserName</h4>
-        <NavLink class="btn btn-secondary bi bi-chat" href="/chat">Chat</NavLink>
+        <section class="profile-card" aria-label="User profile">
+            <div class="profile-identity">
+                <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
+                     class="profile-avatar rounded-circle"
+                     height="100"
+                     width="100"
+                     alt="Profile Picture"
+                     loading="lazy" />
+                <div class="profile-details">
+                    <p class="profile-label">Profil</p>
+                    <h1 class="profile-username">@User.UserName</h1>
+                </div>
+            </div>
+            <NavLink class="chat-link" href="/chat">
+                <span class="bi bi-chat-dots-fill" aria-hidden="true"></span>
+                Chat
+            </NavLink>
+        </section>
+
+        <section class="posts-section" aria-label="User posts">
+            <div class="posts-heading">
+                <h2>Opslag</h2>
+                <span>@posts.Count @(posts.Count == 1 ? "opslag" : "opslag")</span>
+            </div>
+            @if (posts.Count == 0)
+            {
+                <p class="empty-state">Denne bruger har endnu ikke delt nogen opslag.</p>
+            }
+            else
+            {
+                @foreach (var post in posts)
+                {
+                    <PostTemplate />
+                }
+            }
+        </section>
     }
-</div>
-@foreach (var post in posts)
-{
-    <PostTemplate/>
-}
+</main>
 
 
 @code {

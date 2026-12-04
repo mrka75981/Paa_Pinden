@@ -3,14 +3,10 @@
 @using System.Text.Json
 @using PaaPindenAPI.Data
 
-<button type="button" class="PindenFont btn btn-lg btn-block" style="background-color: #e8aeb5; width: 150px; height: 180px;" @onclick="NavigateToUser">
-    <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
-         class="rounded-circle"
-         height="100"
-         width="100"
-         alt="Profile Picture"
-         loading="lazy" />
-    <h5>@User.UserName</h5>
+<button type="button" class="found-user-card" @onclick="NavigateToUser">
+    <span class="found-user-avatar bi bi-person-circle" aria-hidden="true"></span>
+    <span class="found-user-name">@User.UserName</span>
+    <span class="found-user-hint">Se profil <span class="bi bi-arrow-up-right" aria-hidden="true"></span></span>
 </button>
 
 @code {

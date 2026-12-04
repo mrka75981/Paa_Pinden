@@ -17,45 +17,35 @@ namespace PaaPindenBlazor.Services
         public async Task<List<KnittingPost>> SearchKnittingPosts(string searchTerm)
         {
             var knittingPosts = await _paaPindenAPIService.GetAllKnittingPostAsync();
-            SearchTerm = searchTerm.ToLower();
-            string[] terms = SearchTerm.Split(" ");
-            List<KnittingPost> found = new List<KnittingPost>();
-
-            for (int i = 0; i < terms.Length; i++)
+            SearchTerm = searchTerm.Trim();
+            var terms = SearchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (terms.Length == 0)
             {
-                List<KnittingPost> foundPosts = knittingPosts.Where(p => p.Title.ToLower().Contains(terms[i]) || p.KnittingPostContent.Text.ToLower().Contains(terms[i])).ToList();
-                foreach  (KnittingPost knittingPost in foundPosts)
-                {
-                    if (!found.Contains(knittingPost))
-                    {
-                        found.Add(knittingPost);
-                    }
-                }
+                return new List<KnittingPost>();
             }
-            return found;
+
+            return knittingPosts
+                .Where(post => terms.Any(term =>
+                    (post.Title?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (post.KnittingPostContent?.Text?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)))
+                .ToList();
         }
 
-        // TO-DO: Add search functionality for users, when users are implemented
         public async Task<List<User>> SearchUser(string searchTerm)
         {
             var users = await _paaPindenAPIService.GetUsersAsync();
-
-            SearchTerm = searchTerm.ToLower();
-            string[] terms = SearchTerm.Split(" ");
-            List<User> found = new List<User>();
-
-            for (int i = 0; i < terms.Length; i++)
+            SearchTerm = searchTerm.Trim();
+            var terms = SearchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (terms.Length == 0)
             {
-                List<User> foundUsers = users.Where(u => u.UserName.ToLower().Contains(terms[i]) || u.Email.ToLower().Contains(terms[i])).ToList();
-                foreach (User user in foundUsers)
-                {
-                    if (!found.Contains(user))
-                    {
-                        found.Add(user);
-                    }
-                }
+                return new List<User>();
             }
-            return found;
+
+            return users
+                .Where(user => terms.Any(term =>
+                    (user.UserName?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (user.Email?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)))
+                .ToList();
         }
     }
 }
