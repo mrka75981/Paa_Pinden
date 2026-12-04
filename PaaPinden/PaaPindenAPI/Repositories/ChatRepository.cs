@@ -1,5 +1,8 @@
-﻿using PaaPindenAPI.Data;
+﻿using Azure.Core;
+using Microsoft.EntityFrameworkCore;
+using PaaPindenAPI.Data;
 using Shared.Models;
+using Shared.DTOs;
 
 namespace PaaPindenAPI.Repositories
 {
@@ -51,35 +54,50 @@ namespace PaaPindenAPI.Repositories
             }
         }
 
-        public async Task<List<ChatMessage>> GetMessagesAsync(int chatRoomId)
-        {
-            var chatRoom = await _paaPindenContext.ChatRooms.FindAsync(chatRoomId);
-            if (chatRoom != null)
-            {
-                var chatMessageLinks = chatRoom.ChatMessages;
-                if (chatMessageLinks != null)
-                {
-                    var chatMessage = chatMessageLinks.Where(c => c.ChatId == chatRoomId).Select(c => c.ChatMessage).ToList();
-                    return chatMessage;
-                }
-            }
-            return null; 
-        }
-        
-        public async Task<List<ChatPicture>> GetPicturesAsync(int chatRoomId)
-        {
-            var chatRoom = await _paaPindenContext.ChatRooms.FindAsync(chatRoomId);
-            if (chatRoom != null)
-            {
-                var chatPictureLinks = chatRoom.ChatPictures;
-                if (chatPictureLinks != null)
-                {
-                    var chatPicture = chatPictureLinks.Where(c => c.ChatId == chatRoomId).Select(c => c.ChatPicture).ToList();
+        // public async Task<List<ChatMessage>> GetMessagesAsync(int chatRoomId)
+        // {
+        //     var chatRoom = await _paaPindenContext.ChatRooms.FindAsync(chatRoomId);
+        //     if (chatRoom != null)
+        //     {
+        //         var chatMessageLinks = chatRoom.ChatMessages;
+        //         if (chatMessageLinks != null)
+        //         {
+        //             var chatMessage = chatMessageLinks.Where(c => c.ChatId == chatRoomId).Select(c => c.ChatMessage).ToList();
+        //             return chatMessage;
+        //         }
+        //     }
+        //     return null; 
+        // }
+        // 
+        // public async Task<List<ChatPicture>> GetPicturesAsync(int chatRoomId)
+        // {
+        //     var chatRoom = await _paaPindenContext.ChatRooms.FindAsync(chatRoomId);
+        //     if (chatRoom != null)
+        //     {
+        //         var chatPictureLinks = chatRoom.ChatPictures;
+        //         if (chatPictureLinks != null)
+        //         {
+        //             var chatPicture = chatPictureLinks.Where(c => c.ChatId == chatRoomId).Select(c => c.ChatPicture).ToList();
+        //
+        //             return chatPicture;
+        //         }
+        //     }
+        //     return null;
+        // }
 
-                    return chatPicture;
-                }
-            }
-            return null;
+        public async Task<ChatRoom> GetChatRoomAsync(int chatRoomId)
+        {
+            var chatRoom = await _paaPindenContext.ChatRooms
+                .Include(c => c.ChatMessages)
+                   .ThenInclude(cm => cm.ChatMessage)
+               .Include(c => c.ChatPictures)
+                   .ThenInclude(cp => cp.ChatPicture)
+               .FirstOrDefaultAsync(c => c.Id == chatRoomId);
+
+            if (chatRoom == null)
+                return null;
+
+            return chatRoom;
         }
     }
 }

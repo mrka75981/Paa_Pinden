@@ -65,7 +65,7 @@ namespace PaaPindenAPI.Controllers
                 return BadRequest();
             }
 
-            ChatPicture chatPicture  = new()
+            ChatPicture chatPicture = new()
             {
                 Path = chatPictureDTO.Path,
                 UserId = chatPictureDTO.UserId,
@@ -81,6 +81,39 @@ namespace PaaPindenAPI.Controllers
 
             await _chatRepository.CreateChatPicture(chatPicture);
             return Ok();
+        }
+        [HttpGet("{chatRoomId}")]
+        public async Task<IActionResult> GetChatRoomAsync(int chatRoomId)
+        {
+            if (chatRoomId <= 0)
+                return BadRequest();
+
+            var chatRoom = await _chatRepository.GetChatRoomAsync(chatRoomId);
+            if (chatRoom == null)
+                return BadRequest();
+
+            ChatRoomResponseDTO chatRoomDTO = new()
+            {
+                Id = chatRoom.Id,
+                UserId1 = chatRoom.UserId1,
+                UserId2 = chatRoom.UserId2,
+                Messages = chatRoom.ChatMessages?.Select(link => new ChatMessageDTO
+                {
+                    ChatRoomId = link.ChatId,
+                    Text = link.ChatMessage.Text,
+                    Timestamp = link.ChatMessage.Timestamp,
+                    UserId = link.ChatMessage.UserId
+                }).ToList() ?? new List<ChatMessageDTO>(),
+                Pictures = chatRoom.ChatPictures?.Select(link => new ChatPictureDTO
+                {
+                    ChatRoomId = link.ChatId,
+                    Path = link.ChatPicture.Path,
+                    Timestamp = link.ChatPicture.Timestamp,
+                    UserId = link.ChatPicture.UserId
+                }).ToList() ?? new List<ChatPictureDTO>()
+            };
+
+            return Ok(chatRoomDTO);
         }
     }
 }
