@@ -1,17 +1,24 @@
+using Azure;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PaaPindenAPI.Data;
+using PaaPindenBlazor.DTOs;
 using PaaPindenBlazor.Services;
-using Shared.DTOs;
 using Shared.Models;
+using System.Net.Http.Json;
+using Tests.AuthServices;
 
 namespace Tests;
 
 [TestClass]
 public class PaaPindenAPIServiceProjectUnitTests
 {
+    private string? _userId;
+    private const string _testEmail = "kaede@weeb.dk";
+    private const string _testPassword = "Asd!123";
+
     private PaaPindenContext? _paaPindenContextTest;
-    private User? _testInitializeUser;
     private Project? _testInitializeProject;
     private Project? _testInitializeProject2;
     private Project? _testInitializeProject3;
@@ -22,40 +29,45 @@ public class PaaPindenAPIServiceProjectUnitTests
     public async Task Init()
     {
         ServiceCollection services = new ServiceCollection();
-        services.AddHttpClient("PaaPindenClient", client =>
-        {
-            client.BaseAddress = new Uri("http://localhost:5044/");
-        });
+        services.AddScoped<TestHeaderHandler>();
+        services.AddHttpClient("PaaPindenClient", client => client.BaseAddress = new Uri("https://localhost:7142/"))
+            .AddHttpMessageHandler<TestHeaderHandler>();
         _provider = services.BuildServiceProvider();
         IHttpClientFactory factory = _provider.GetRequiredService<IHttpClientFactory>();
         _paaPindenAPIService = new PaaPindenAPIService(factory);
+
+        using var httpClient = factory.CreateClient("PaaPindenClient");
+
+        _paaPindenContextTest = new PaaPindenContext(new DbContextOptionsBuilder<PaaPindenContext>()
+            .UseSqlServer("Data Source=localhost\\SQLEXPRESS;Initial Catalog=PaaPindenDb;Integrated Security=true;Encrypt=true;Trust Server Certificate=True").Options);
+        _paaPindenContextTest.Database.EnsureDeleted();
+        _paaPindenContextTest.Database.EnsureCreated();
+
+        var registerResponse = await httpClient.PostAsJsonAsync("register", new{ Email = _testEmail, Password = _testPassword });
+        var loginResponse = await httpClient.PostAsJsonAsync("login", new LoginModel() { Email = _testEmail, Password = _testPassword });
+        if (loginResponse.IsSuccessStatusCode)
+        {
+            AccessTokenResponse? token = await loginResponse.Content.ReadFromJsonAsync<AccessTokenResponse>();
+            if (token != null)
+            {
+                TestHeaderHandler.AccessToken = token.AccessToken;
+            }
+        }
+        var userInfoResponse = await httpClient.GetAsync("account/me");
+        if (userInfoResponse.IsSuccessStatusCode)
+        {
+            CurrentUserResponse? currentUserResponse = await userInfoResponse.Content.ReadFromJsonAsync<CurrentUserResponse>();
+            if (currentUserResponse != null)
+            {
+                _userId = currentUserResponse.UserId;
+            }
+        }
 
         await DatabaseInit();
     }
 
     private async Task DatabaseInit()
     {
-        _paaPindenContextTest = new PaaPindenContext(new DbContextOptionsBuilder<PaaPindenContext>()
-            .UseSqlServer("Data Source=localhost\\SQLEXPRESS;Initial Catalog=PaaPindenDb;Integrated Security=true;Encrypt=true;Trust Server Certificate=True").Options);
-        _testInitializeUser = new User()
-        {
-            Id = "84cd148c-e055-4d01-8a32-d06e7489e2a3",
-            UserName = "test",
-            NormalizedUserName = "TEST",
-            Email = "test@test.test",
-            NormalizedEmail = "TEST@TEST.TEST",
-            EmailConfirmed = true,
-            PasswordHash = "AQAAAAIAAYagAAAAEDU5ss3/xPgY9SmYXgjbzqrnwgKE4cQpHkYP+zu0cfUKVes0+fsTo/Y1micgg+lFrQ==",
-            SecurityStamp = "E6PKSVRQKLTX6JM23QOOG7NSEMZAT47O",
-            ConcurrencyStamp = "451190ea-b605-4320-980a-6b863f169b73",
-            PhoneNumber = null,
-            PhoneNumberConfirmed = false,
-            TwoFactorEnabled = false,
-            LockoutEnd = null,
-            LockoutEnabled = true,
-            AccessFailedCount = 0
-        };
-
         _testInitializeProject = new Project()
         {
             Title = "First Project",
@@ -65,7 +77,7 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "Test Recipe",
             Round = 10,
             Stitch = 20,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
         
         _testInitializeProject2 = new Project()
@@ -77,7 +89,7 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "Also Test Recipe",
             Round = 12,
             Stitch = 22,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
 
         _testInitializeProject3 = new Project()
@@ -89,13 +101,12 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "Also Test Recipe",
             Round = 12,
             Stitch = 22,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
 
-            _paaPindenContextTest.Projects.Add(_testInitializeProject);
+        _paaPindenContextTest.Projects.Add(_testInitializeProject);
         _paaPindenContextTest.Projects.Add(_testInitializeProject2);
         _paaPindenContextTest.Projects.Add(_testInitializeProject3);
-        _paaPindenContextTest.Database.EnsureCreated();
         _paaPindenContextTest.SaveChanges();
     }
 
@@ -125,7 +136,7 @@ public class PaaPindenAPIServiceProjectUnitTests
     public async Task GetUserProjectsAsync()
     {
         // Arrange
-        string userId = _testInitializeUser.Id;
+        string userId = _userId;
 
         // Act
         List<Project> userProjects = await _paaPindenAPIService.GetUserProjectsAsync(userId);
@@ -164,7 +175,7 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "New Test Recipe",
             Round = 12,
             Stitch = 10,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
 
         // Act
@@ -197,7 +208,7 @@ public class PaaPindenAPIServiceProjectUnitTests
             Recipe = "Updated Test Recipe",
             Round = 15,
             Stitch = 12,
-            UserId = _testInitializeUser.Id
+            UserId = _userId
         };
 
         // Act
