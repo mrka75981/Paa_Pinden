@@ -36,7 +36,6 @@ public class PaaPindenAPIServiceProjectUnitTests
         IHttpClientFactory factory = _provider.GetRequiredService<IHttpClientFactory>();
         _paaPindenAPIService = new PaaPindenAPIService(factory);
 
-        TestHeaderHandler headerHandler = _provider.GetRequiredService<TestHeaderHandler>();
         using var httpClient = factory.CreateClient("PaaPindenClient");
 
         _paaPindenContextTest = new PaaPindenContext(new DbContextOptionsBuilder<PaaPindenContext>()
