@@ -9,9 +9,7 @@ namespace PaaPindenAPI.Repositories
         Task CreateChatPicture(ChatPicture chatPicture);
         Task DeleteMessageAsync(int chatmsgId);
         Task DeletePictureAsync(string path);
-        Task<ChatRoom> GetChatRoomAsync(int chatRoomId);
-
-     //   Task<List<ChatMessage>> GetMessagesAsync(int chatroomid);
-     //   Task<List<ChatPicture>> GetPicturesAsync(int chatroomid);
+        Task<ChatRoom> GetChatRoomAsync(string userId1, string userId2);
+        Task<int> CheckChatRoomExistenceAsync(string userId1, string userId2);
     }
 }
