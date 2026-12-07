@@ -10,6 +10,8 @@ namespace PaaPindenAPI.Data
         public List<Comment>? Comments { get; set; }
         public List<Project>? Projects { get; set; }
         public List<ChatRoom>? ChatRooms { get; set; }
+        public List<ChatMessage>? ChatMessages { get; set;}
+        public List<ChatPicture>? ChatPictures { get; set; }
 
     }
 }
