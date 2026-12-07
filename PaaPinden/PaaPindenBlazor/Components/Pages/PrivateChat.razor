@@ -1,4 +1,4 @@
-﻿@page "/chat"
+﻿@page "/chat/{recieveruserid}"
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.SignalR.Client
 @using MudX
@@ -7,6 +7,7 @@
 @inject NavigationManager NavigationManager
 @inject IFileModelService FileModelService
 @inject SessionService SessionService
+@inject IChatAPIService ChatAPIService
 
 @{
     var orderedGroups = messages
@@ -62,26 +63,49 @@
 
 <div>
     <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
-    <button @onclick="SendMessage">Send</button> 
+    <button @onclick="SendMessage">Send</button>
     <InputFile OnChange="OnImageSelected" accept="image/*">Vælg fil</InputFile>
 </div>
 
 @code {
     #nullable enable
-    private List<ChatMessage> messages = new List<ChatMessage>()
-    {
-    };
-    private List<ChatPicture> chatPictures = new List<ChatPicture>(); 
-    private ChatMessage? _selectedMessage;
+    private ChatRoomResponseDTO content = new ChatRoomResponseDTO();
+    List<ChatMessageDTO> messages = new List<ChatMessageDTO>();
+    private List<ChatPictureDTO> chatPictures = new List<ChatPictureDTO>();
+    private ChatMessageDTO? _selectedMessage;
     private MudMenu? _contextMenu;
     private string? MessageInput;
     private HubConnection? hubConnection;
     private IBrowserFile? _selectedfile;
     private string? _userid;
 
+
+
+    [Parameter]
+    public string? recieveruserid { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
-        _userid = SessionService.Email;
+
+        _userid = SessionService.UserId;
+        ChatRoom CreateChatRoom = new ChatRoom
+       {
+           UserId1 = _userid,
+           UserId2 = recieveruserid
+
+       };
+
+        var chatroom = await ChatAPIService.GetChatRoomAsync(_userid,recieveruserid);
+
+        if (chatroom == null)
+        {
+            await ChatAPIService.CreateChatRoomAsync(CreateChatRoom);
+            chatroom = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
+        }
+
+        messages = content.Messages;
+        chatPictures = content.Pictures;
+
         hubConnection = new HubConnectionBuilder()
             .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
             .Build();
@@ -89,13 +113,13 @@
         // Listen to incoming messages
         hubConnection.On<string, string>("ReceiveMessage", (user, message) =>
         {
-            messages.Add(new ChatMessage { Text = message, UserId = user, Timestamp = DateTime.Now });
+            messages.Add(new ChatMessageDTO { Text = message, UserId = user, Timestamp = DateTime.Now });
             InvokeAsync(StateHasChanged);
         });
 
         hubConnection.On<string, string>("ReceiveImage", (user, path) =>
         {
-            chatPictures.Add(new ChatPicture { Path = path, UserId = user, Timestamp = DateTime.Now });
+            chatPictures.Add(new ChatPictureDTO { Path = path, UserId = user, Timestamp = DateTime.Now });
             InvokeAsync(StateHasChanged);
         });
 
@@ -105,14 +129,14 @@
 
 
 
-    private async Task RightClickMessage(MouseEventArgs args, ChatMessage message)
+    private async Task RightClickMessage(MouseEventArgs args, ChatMessageDTO message)
     {
         _selectedMessage = message;
         if (_contextMenu != null)
             await _contextMenu.OpenMenuAsync(args);
     }
 
-    private async Task ClickMessage(MouseEventArgs args, ChatMessage message)
+    private async Task ClickMessage(MouseEventArgs args, ChatMessageDTO message)
     {
         _selectedMessage = message;
         Snackbar.Add("Message clicked: " + message.Text, Severity.Info);
@@ -155,10 +179,10 @@
         {
             await hubConnection.DisposeAsync();
         }
-    } 
+    }
 
     private async Task OnImageSelected(InputFileChangeEventArgs args)
     {
         _selectedfile = args.File;
-    } 
+    }
 }

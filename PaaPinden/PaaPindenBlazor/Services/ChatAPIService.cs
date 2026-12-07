@@ -65,10 +65,19 @@ namespace PaaPindenBlazor.Services
             using var response = await httpClient.SendAsync(request);
         }
 
+        public async Task<ChatRoom> GetChatRoomAsync(string sender, string receiver)
+        {
+            using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"api/chat/{sender}/{receiver}");
+            using var response = await httpClient.SendAsync(request);
+            ChatRoom chatroom = await response.Content.ReadFromJsonAsync<ChatRoom>();
+            return chatroom;
+        }
+
         public async Task<List<ChatMessage>> GetMessagesAsync(int chatroomId)
         {
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
-            using var request = new HttpRequestMessage(HttpMethod.Get, $"api/chat{chatroomId}");
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"api/chat/{chatroomId}");
             using var response = await httpClient.SendAsync(request);
             List<ChatMessage> messages = await response.Content.ReadFromJsonAsync<List<ChatMessage>>();
 
@@ -78,7 +87,7 @@ namespace PaaPindenBlazor.Services
         public async Task<List<ChatPicture>> GetPictureAsync(int chatroomid)
         {
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
-            using var request = new HttpRequestMessage(HttpMethod.Get, $"api/chat{chatroomid}");
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"api/chat/{chatroomid}");
             using var response = await httpClient.SendAsync(request);
             List<ChatPicture> pictures = await response.Content.ReadFromJsonAsync<List<ChatPicture>>();
 
