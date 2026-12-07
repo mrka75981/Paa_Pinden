@@ -18,7 +18,7 @@ namespace PaaPindenAPI.Controllers
             _projectRepository = projectRepository;
         }
         [HttpPost]
-        public async Task<IActionResult> CreateProjectAsync(Project sentProject)
+        public async Task<IActionResult> CreateProject(Project sentProject)
         {
             if (sentProject == null)
             {
