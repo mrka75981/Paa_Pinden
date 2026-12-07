@@ -1,11 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Shared.Models;
 
-namespace PaaPindenAPI.Data
+namespace Shared.Models
 {
     public class User : IdentityUser
     {
-
         public List<KnittingPost>? KnittingPosts { get; set; }
         public List<Comment>? Comments { get; set; }
         public List<Project>? Projects { get; set; }

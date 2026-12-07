@@ -1,8 +1,6 @@
 ﻿@inject NavigationManager Navigation
 @using System.Text
 @using System.Text.Json
-@using PaaPindenAPI.Data
-
 <button type="button" class="found-user-card" @onclick="NavigateToUser">
     <span class="found-user-avatar bi bi-person-circle" aria-hidden="true"></span>
     <span class="found-user-name">@User.UserName</span>

@@ -1,4 +1,5 @@
 ﻿@page "/"
+@inject IPaaPindenAPIService APIService
 
 <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Velkommen til På Pinden!</b></h1>
 
@@ -9,8 +10,17 @@
 </div>
 
 <div>
-    <PostTemplate />
-    <PostTemplate />
-    <PostTemplate />
-    <PostTemplate />
+    @foreach (KnittingPost post in feedPosts)
+    {
+        <PostTemplate post="post" />
+    }
 </div>
+
+@code{
+    List<KnittingPost> feedPosts = new List<KnittingPost>();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        feedPosts = await APIService.GetAllKnittingPostAsync();
+    }
+}
