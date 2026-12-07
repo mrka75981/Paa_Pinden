@@ -1,0 +1,50 @@
+.post-card {
+    height: 100%;
+    overflow: hidden;
+    background: rgb(250, 246, 241);
+    border: 1px solid #eee3dc;
+    border-radius: 1rem;
+    box-shadow: 0 0.25rem 0.9rem rgba(74, 53, 64, 0.06);
+}
+
+.post-card-image {
+    display: flex;
+    min-height: 8rem;
+    align-items: center;
+    justify-content: center;
+    color: #b66f83;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #f3d9d4, #ead7e0);
+}
+
+.post-card-body {
+    padding: 1.25rem;
+}
+
+.post-card-eyebrow {
+    margin: 0 0 0.35rem;
+    color: #947987;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.post-card-body h3 {
+    margin: 0 0 0.6rem;
+    color: #5d2d41;
+    font-size: 1.15rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.post-card-body > p:last-child {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: #765d68;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
