@@ -31,6 +31,8 @@ namespace PaaPindenBlazor.Services
             _loginModel = loginModel;
             _isBusy = true;
             _errorMessage = null;
+            _successMessage = null;
+            _apiErrors.Clear();
 
             try
             {
@@ -93,10 +95,8 @@ namespace PaaPindenBlazor.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                    _successMessage = "Kontoen blev oprettet! Du sendes videre til login…";
+                    _successMessage = "Kontoen blev oprettet. Du kan nu logge ind.";
                     _registerModel = new();
-
-                    await Task.Delay(1500);
                 }
                 else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {

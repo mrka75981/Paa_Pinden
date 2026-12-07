@@ -1,0 +1,83 @@
+﻿@page "/founduser"
+@using PaaPindenAPI.Data
+@using Microsoft.AspNetCore.WebUtilities
+@using System.Text
+@using System.Text.Json
+@inject IPaaPindenAPIService Api
+@inject NavigationManager Navigation
+
+<main class="user-page container">
+    @if (User is null)
+    {
+        <p class="loading-message" role="status">Loading user...</p>
+    }
+    else
+    {
+        <section class="profile-card" aria-label="User profile">
+            <div class="profile-identity">
+                <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
+                     class="profile-avatar rounded-circle"
+                     height="100"
+                     width="100"
+                     alt="Profile Picture"
+                     loading="lazy" />
+                <div class="profile-details">
+                    <p class="profile-label">Profil</p>
+                    <h1 class="profile-username">@User.UserName</h1>
+                </div>
+            </div>
+            <NavLink class="chat-link" href="/chat">
+                <span class="bi bi-chat-dots-fill" aria-hidden="true"></span>
+                Chat
+            </NavLink>
+        </section>
+
+        <section class="posts-section" aria-label="User posts">
+            <div class="posts-heading">
+                <h2>Opslag</h2>
+                <span>@posts.Count @(posts.Count == 1 ? "opslag" : "opslag")</span>
+            </div>
+            @if (posts.Count == 0)
+            {
+                <p class="empty-state">Denne bruger har endnu ikke delt nogen opslag.</p>
+            }
+            else
+            {
+                @foreach (var post in posts)
+                {
+                    <PostTemplate />
+                }
+            }
+        </section>
+    }
+</main>
+
+
+@code {
+    private User? User;
+
+    private List<KnittingPost> posts = new List<KnittingPost>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        if (QueryHelpers.ParseQuery(uri.Query).TryGetValue("user", out var userParam))
+        {
+            try
+            {
+                var json = Encoding.UTF8.GetString(Convert.FromBase64String(userParam.ToString()));
+                User = JsonSerializer.Deserialize<User>(json);
+            }
+            catch
+            {
+                // Invalid or missing parameter
+            }
+        }
+
+        if (User is not null)
+        {
+            posts = await Api.GetAllKnittingPostAsync();
+            posts = posts.Where(p => p.UserId == User.Id).ToList();
+        }
+    }
+}
