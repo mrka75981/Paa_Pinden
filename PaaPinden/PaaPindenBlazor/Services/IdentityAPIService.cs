@@ -76,15 +76,6 @@ namespace PaaPindenBlazor.Services
             }
         }
 
-        public void Logout()
-        {
-            _sessionService.RemoveUserFromSession();
-            _loginModel = new();
-            _errorMessage = null;
-            _successMessage = null;
-            _apiErrors.Clear();
-        }
-
         public async Task HandleRegisterAsync(RegisterModel registerModel)
         {
             _registerModel = registerModel;
@@ -187,7 +178,7 @@ namespace PaaPindenBlazor.Services
             }
 
             //logout such that you dont have a logged in user with no userId
-            Logout();
+            _sessionService.RemoveUserFromSession();
         }
     }
 }

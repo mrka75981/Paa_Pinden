@@ -53,7 +53,7 @@ namespace PaaPindenBlazor.Services
         public async Task Logout()
         {
             HttpContext? httpContext = _httpContextAccessor.HttpContext;
-            _identityAPIService.Logout();
+            _sessionService.RemoveUserFromSession();
 
             if (httpContext != null)
             {
