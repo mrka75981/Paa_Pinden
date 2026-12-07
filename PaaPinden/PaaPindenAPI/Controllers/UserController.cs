@@ -18,6 +18,8 @@ namespace PaaPindenAPI.Controllers
         public async Task<IActionResult> GetUsersAsync()
         {
             var users = await _userRepository.GetUsersAsync();
+            if(users.Count <= 0)
+                return NotFound();
             return Ok(users);
         }
 
@@ -25,6 +27,8 @@ namespace PaaPindenAPI.Controllers
         public async Task<IActionResult> GetUserAsync(string userId)
         {
             var users = await _userRepository.GetUserAsync(userId);
+            if (users == null)
+                return NotFound();
             return Ok(users);
         }
     }

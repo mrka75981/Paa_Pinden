@@ -18,20 +18,12 @@ namespace PaaPindenAPI.Repositories
         {
             List<User> users = await _paaPindenContext.Users.ToListAsync();
             var user = users.FirstOrDefault(u => u.Id == userId);
-            if (user == null)
-            {
-                // Do something
-            }
             return user;
         }
 
         public async Task<List<User>> GetUsersAsync()
         {
             List<User> users = await _paaPindenContext.Users.ToListAsync();
-            if (users.Count <= 0)
-            {
-                // Do something
-            }
             return users;
         }
     }
