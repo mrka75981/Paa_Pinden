@@ -59,6 +59,36 @@ else if (Directive == "register" && RegisterFormInput is not null)
         <p class="account-switch">Har du allerede en konto? <a href="/account/login">Log ind</a></p>
     </EditForm>
 }
+else if (Directive == "manageinfo" && ManageInfoFormInput is not null)
+{
+    <EditForm class="account-form" Model="ManageInfoFormInput" FormName="ManageInfoForm" OnValidSubmit="Submit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="account-field">
+            <label for="register-email">E-mail</label>
+            <InputText id="register-email" class="form-control" type="email" autocomplete="email" @bind-Value="ManageInfoFormInput.Email" />
+            <ValidationMessage For="() => ManageInfoFormInput.Email" />
+        </div>
+        <div class="account-field">
+            <label for="register-password">Ny adgangskode</label>
+            <InputText id="register-password" class="form-control" type="password" autocomplete="new-password" @bind-Value="ManageInfoFormInput.NewPassword" />
+            <ValidationMessage For="() => ManageInfoFormInput.NewPassword" />
+        </div>
+        <div class="account-field">
+            <label for="register-confirm-password">Nuværende adgangskode</label>
+            <InputText id="register-confirm-password" class="form-control" type="password" autocomplete="new-password" @bind-Value="ManageInfoFormInput.OldPassword" />
+            <ValidationMessage For="() => ManageInfoFormInput.OldPassword" />
+        </div>
+
+        <div class="account-actions">
+            <button class="account-submit" type="submit" disabled="@_identityAPIService.IsBusy">
+                @(_identityAPIService.IsBusy ? "Opdaterer konto..." : "Opdater konto")
+            </button>
+            <a class="account-cancel" href="/">Tilbage</a>
+        </div>
+    </EditForm>
+}
 
 @if (_identityAPIService.SuccessMessage is not null)
 {
@@ -94,6 +124,9 @@ else if (Directive == "register" && RegisterFormInput is not null)
     [SupplyParameterFromForm(FormName = "RegisterForm")]
     public RegisterModel? RegisterFormInput { get; set; }
 
+    [SupplyParameterFromForm(FormName = "ManageInfoForm")]
+    public ManageInfoModel? ManageInfoFormInput { get; set; }
+
     protected override void OnParametersSet()
     {
         if (Directive == "login")
@@ -103,6 +136,10 @@ else if (Directive == "register" && RegisterFormInput is not null)
         else if (Directive == "register")
         {
             RegisterFormInput ??= new RegisterModel();
+        }
+        else if (Directive == "manageinfo")
+        {
+            ManageInfoFormInput ??= new ManageInfoModel();
         }
     }
 
@@ -119,6 +156,14 @@ else if (Directive == "register" && RegisterFormInput is not null)
         else if (Directive == "register" && RegisterFormInput is not null)
         {
             await _accountService.Register(RegisterFormInput);
+        }
+        else if (Directive == "manageinfo" && ManageInfoFormInput is not null)
+        {
+            await _accountService.ManageInfo(ManageInfoFormInput);
+            if (_identityAPIService.ErrorMessage is null)
+            {
+                _navigationManager.NavigateTo("/account/look", forceLoad: true);
+            }
         }
     }
 }
