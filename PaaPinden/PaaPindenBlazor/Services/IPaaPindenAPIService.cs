@@ -1,4 +1,6 @@
-﻿using Shared.DTOs;
+﻿using Microsoft.AspNetCore.Identity;
+using PaaPindenAPI.Data;
+using Shared.DTOs;
 using Shared.Models;
 
 namespace PaaPindenBlazor.Services
@@ -31,6 +33,8 @@ namespace PaaPindenBlazor.Services
         Task UpdateProjectAsync(Project project);
 
         Task DeleteProjectAsync(int projectid);
+        Task<List<User>> GetUsersAsync();
+        Task<User> GetUserAsync(string userid);
 
     }
 }
