@@ -12,7 +12,7 @@ namespace PaaPindenBlazor.Services
         {
             _httpClientFactory = httpClientFactory;
         }
-        public async Task CreateChatRoomAsync(ChatRoom chatRoom)
+        public async Task CreateChatRoomAsync(ChatRoomDTO chatRoom)
         {
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
             var productjson = JsonSerializer.Serialize(chatRoom);
@@ -25,11 +25,11 @@ namespace PaaPindenBlazor.Services
             using var response = await httpClient.SendAsync(request);
         }
 
-        public async Task CreateMessageAsync(ChatMessage chatMessage)
+        public async Task CreateMessageAsync(ChatMessageDTO chatMessage)
         {
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
             var productjson = JsonSerializer.Serialize(chatMessage);
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"api/chat");
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"/ChatMessage");
             request.Content = new StringContent(
                 productjson,
                 System.Text.Encoding.UTF8,
@@ -38,11 +38,11 @@ namespace PaaPindenBlazor.Services
             using var response = await httpClient.SendAsync(request);
         }
 
-        public async Task CreatePictureAsync(ChatPicture chatPicture)
+        public async Task CreatePictureAsync(ChatPictureDTO chatPicture)
         {
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
             var productjson = JsonSerializer.Serialize(chatPicture);
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"api/chat");
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"/ChatPicture");
             request.Content = new StringContent(
                 productjson,
                 System.Text.Encoding.UTF8,
@@ -65,31 +65,31 @@ namespace PaaPindenBlazor.Services
             using var response = await httpClient.SendAsync(request);
         }
 
-        public async Task<ChatRoom> GetChatRoomAsync(string sender, string receiver)
+        public async Task<ChatRoomResponseDTO> GetChatRoomAsync(string sender, string receiver)
         {
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
             using var request = new HttpRequestMessage(HttpMethod.Get, $"api/chat/{sender}/{receiver}");
             using var response = await httpClient.SendAsync(request);
-            ChatRoom chatroom = await response.Content.ReadFromJsonAsync<ChatRoom>();
+            ChatRoomResponseDTO chatroom = await response.Content.ReadFromJsonAsync<ChatRoomResponseDTO>();
             return chatroom;
         }
 
-        public async Task<List<ChatMessage>> GetMessagesAsync(int chatroomId)
+        public async Task<List<ChatMessageDTO>> GetMessagesAsync(int chatroomId)
         {
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
             using var request = new HttpRequestMessage(HttpMethod.Get, $"api/chat/{chatroomId}");
             using var response = await httpClient.SendAsync(request);
-            List<ChatMessage> messages = await response.Content.ReadFromJsonAsync<List<ChatMessage>>();
+            List<ChatMessageDTO> messages = await response.Content.ReadFromJsonAsync<List<ChatMessageDTO>>();
 
             return messages;
         }
 
-        public async Task<List<ChatPicture>> GetPictureAsync(int chatroomid)
+        public async Task<List<ChatPictureDTO>> GetPictureAsync(int chatroomid)
         {
             using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
             using var request = new HttpRequestMessage(HttpMethod.Get, $"api/chat/{chatroomid}");
             using var response = await httpClient.SendAsync(request);
-            List<ChatPicture> pictures = await response.Content.ReadFromJsonAsync<List<ChatPicture>>();
+            List<ChatPictureDTO> pictures = await response.Content.ReadFromJsonAsync<List<ChatPictureDTO>>();
 
             return pictures;
         }

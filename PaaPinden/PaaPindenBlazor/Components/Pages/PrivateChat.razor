@@ -88,19 +88,19 @@
     {
 
         _userid = SessionService.UserId;
-        ChatRoom CreateChatRoom = new ChatRoom
+        ChatRoomDTO CreateChatRoom = new ChatRoomDTO
        {
            UserId1 = _userid,
            UserId2 = recieveruserid
 
        };
 
-        var chatroom = await ChatAPIService.GetChatRoomAsync(_userid,recieveruserid);
+        content = await ChatAPIService.GetChatRoomAsync(_userid,recieveruserid);
 
-        if (chatroom == null)
+        if (content.Id == 0)
         {
             await ChatAPIService.CreateChatRoomAsync(CreateChatRoom);
-            chatroom = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
+            content = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
         }
 
         messages = content.Messages;
@@ -153,6 +153,7 @@
         if (!string.IsNullOrEmpty(MessageInput))
         {
             await hubConnection.SendAsync("SendMessage", _userid, MessageInput);
+            await ChatAPIService.CreateMessageAsync(new ChatMessageDTO { ChatRoomId = content.Id, Text = MessageInput, UserId = _userid });
             MessageInput = string.Empty;
         }
 
