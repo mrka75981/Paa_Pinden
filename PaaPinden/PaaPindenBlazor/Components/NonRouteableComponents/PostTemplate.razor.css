@@ -3,7 +3,7 @@
     overflow: hidden;
     background: rgb(250, 246, 241);
     border: 1px solid #eee3dc;
-    border-radius: 1rem;
+    border-radius: 1rem 1rem 0px 0px;
     box-shadow: 0 0.25rem 0.9rem rgba(74, 53, 64, 0.06);
 }
 

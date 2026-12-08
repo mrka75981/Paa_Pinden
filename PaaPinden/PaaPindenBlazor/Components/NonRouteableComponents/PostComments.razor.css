@@ -1,0 +1,8 @@
+/* CSS for PostComments component */
+.card-body {
+    border-radius: 0px 0px 15px 15px;
+    overflow: hidden;
+    background: rgb(250, 246, 241);
+    border: 1px solid #eee3dc;
+    box-shadow: 0 0.25rem 0.9rem rgba(74, 53, 64, 0.06);
+}

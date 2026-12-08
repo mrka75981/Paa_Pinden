@@ -1,0 +1,26 @@
+﻿@inject IPaaPindenAPIService APIService
+
+<main class="d-flex justify-content-center card" style="margin: 5px">
+    <section>
+        <div>
+            <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
+                 class="rounded-circle"
+                 height="20"
+                 alt="Profile Picture"
+                 loading="lazy" />
+            <span>@commentOwner.UserName</span>
+            <p>@comment.Text</p>
+        </div>
+    </section>
+</main>
+
+@code {
+    [Parameter]
+    public Comment comment { get; set; }
+    User commentOwner = new User();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        commentOwner = await APIService.GetUserAsync(comment.UserId);
+    }
+}
