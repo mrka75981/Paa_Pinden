@@ -49,18 +49,17 @@
                     @message.Timestamp.ToShortTimeString()
                 </MudXChatBubble>
             }
-            @foreach (var picture in group.Pictures.OrderByDirection(SortDirection.Ascending, p => p.Timestamp))
+            @foreach (var picture in correctpictures.OrderByDirection(SortDirection.Ascending, p => p.Item1.Timestamp))
             {
                 <MudXChatBubble>
-                    <img src="@picture.Path" alt="Chat image" />
+                    <img src="@(picture.Item2))" alt="Chat image" />
                     <br />
-                    @picture.Timestamp.ToShortTimeString()
+                    @picture.Item1.Timestamp.ToShortTimeString()
                 </MudXChatBubble>
             }
         </MudXChat>
     }
 }
-
 <div>
     <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
     <button @onclick="SendMessage">Send</button>
@@ -78,6 +77,7 @@
     private HubConnection? hubConnection;
     private IBrowserFile? _selectedfile;
     private string? _userid;
+    private List<(ChatPictureDTO, string)>? correctpictures;
 
 
 
@@ -115,6 +115,13 @@
         }
         messages = content.Messages;
         chatPictures = content.Pictures;
+        correctpictures = new List<(ChatPictureDTO, string)>();
+        foreach (var item in content.Pictures)
+        {
+            
+            correctpictures.Add((item, await FileModelService.GetFilePathWithVersionAsync(item.Path)));
+        }
+        
 
         hubConnection = new HubConnectionBuilder()
             .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
