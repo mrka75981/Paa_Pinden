@@ -3,60 +3,28 @@
 @using Microsoft.AspNetCore.SignalR.Client
 @using MudX
 @rendermode InteractiveServer
-@inject ISnackbar Snackbar
 @inject NavigationManager NavigationManager
 @inject IFileModelService FileModelService
 @inject SessionService SessionService
 @inject IChatAPIService ChatAPIService
 
 @{
-    var orderedGroups = messages
-        .OrderByDirection(SortDirection.Ascending, m => m.Timestamp)
-        .GroupBy(m => m.UserId)
-        .ToList();
-
-    var orderedPictures = chatPictures
-        .OrderByDirection(SortDirection.Ascending, p => p.Timestamp)
-        .GroupBy(p => p.UserId)
-        .ToList();
-
-    var joinedGroups = orderedGroups
-        .GroupJoin(
-            orderedPictures,
-            messageGroup => messageGroup.Key,
-            pictureGroup => pictureGroup.Key,
-            (messageGroup, pictureGroups) => new
-            {
-                Messages = messageGroup,
-                Pictures = pictureGroups.SelectMany(pictureGroup => pictureGroup)
-            })
-        .ToList();
-
-    for (int i = 0; i < joinedGroups.Count; i++)
+    ChatBubblePosition position = MudX.ChatBubblePosition.Start;
+    @foreach (IMessage message in messages)
     {
-        var group = joinedGroups[i];
-        var firstMessage = group.Messages.First();
-        var position = i == 0 ? MudX.ChatBubblePosition.Start : MudX.ChatBubblePosition.End;
+        position = _userid == message.UserId ? MudX.ChatBubblePosition.Start : MudX.ChatBubblePosition.End;
+
         <MudXChat ChatPosition="@position">
-            <MudAvatar>@group.Messages.Key</MudAvatar>
-            <MudXChatHeader Name="@group.Messages.Key" Time="@firstMessage.Timestamp.ToShortTimeString()" />
-            @foreach (var message in group.Messages.OrderByDirection(SortDirection.Ascending, m => m.Timestamp))
-            {
-                <MudXChatBubble OnClick="(MouseEventArgs args) => ClickMessage(args, message)"
-                                OnContextClick="(MouseEventArgs args) => RightClickMessage(args, message)">
-                    @message.Text
-                    <br />
-                    @message.Timestamp.ToShortTimeString()
-                </MudXChatBubble>
-            }
-            @foreach (var picture in correctpictures.OrderByDirection(SortDirection.Ascending, p => p.Item1.Timestamp))
-            {
-                <MudXChatBubble>
-                    <img src="@(picture.Item2))" alt="Chat image" />
-                    <br />
-                    @picture.Item1.Timestamp.ToShortTimeString()
-                </MudXChatBubble>
-            }
+            <MudAvatar>@message.UserId</MudAvatar>
+            <MudXChatHeader Name="@message.UserId" Time="@message.TimeStamp.ToShortTimeString()" />
+            <MudXChatBubble>
+                @message.Text
+                @if (message.Path != null)
+                {
+                    <img src="@(message.Path))" alt="Chat image" />
+                
+                }
+            </MudXChatBubble>
         </MudXChat>
     }
 }
@@ -69,18 +37,14 @@
 @code {
     #nullable enable
     private ChatRoomResponseDTO content = new ChatRoomResponseDTO();
-    List<ChatMessageDTO> messages = new List<ChatMessageDTO>();
+    private List<ChatMessageDTO> chatmessages = new List<ChatMessageDTO>();
     private List<ChatPictureDTO> chatPictures = new List<ChatPictureDTO>();
     private ChatMessageDTO? _selectedMessage;
-    private MudMenu? _contextMenu;
     private string? MessageInput;
     private HubConnection? hubConnection;
     private IBrowserFile? _selectedfile;
     private string? _userid;
-    private List<(ChatPictureDTO, string)>? correctpictures;
-
-
-
+    private List<IMessage>? messages = new ();
     [Parameter]
     public string? recieveruserid { get; set; }
 
@@ -89,20 +53,19 @@
 
         _userid = SessionService.UserId;
         ChatRoomDTO CreateChatRoom = new ChatRoomDTO
-       {
-           UserId1 = _userid,
-           UserId2 = recieveruserid
+        {
+            UserId1 = _userid,
+            UserId2 = recieveruserid
+        };
 
-       };
-
-        var contentcompare = await ChatAPIService.GetChatRoomAsync(_userid,recieveruserid);
+        var contentcompare = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
         var contentcompare2 = await ChatAPIService.GetChatRoomAsync(recieveruserid, _userid);
 
 
         if ((contentcompare.UserId1 == _userid || contentcompare.UserId2 == _userid) && (contentcompare.UserId1 == recieveruserid || contentcompare.UserId2 == recieveruserid))
         {
             content = contentcompare;
-        } 
+        }
         else if ((contentcompare2.UserId1 == _userid || contentcompare2.UserId2 == _userid) && (contentcompare2.UserId1 == recieveruserid || contentcompare2.UserId2 == recieveruserid))
         {
             content = contentcompare2;
@@ -113,67 +76,71 @@
             await ChatAPIService.CreateChatRoomAsync(CreateChatRoom);
             content = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
         }
-        messages = content.Messages;
+        chatmessages = content.Messages;
         chatPictures = content.Pictures;
-        correctpictures = new List<(ChatPictureDTO, string)>();
-        foreach (var item in content.Pictures)
+        messages = new List<IMessage>();
+        foreach (ChatMessageDTO chatmessage in chatmessages)
         {
-            
-            correctpictures.Add((item, await FileModelService.GetFilePathWithVersionAsync(item.Path)));
-        }
-        
+            TextMessage message = new TextMessage()
+            {
+                UserId = chatmessage.UserId,
+                Text = chatmessage.Text,
+                TimeStamp = chatmessage.Timestamp
+            };
 
+            messages.Add(message);
+        }
+        foreach (ChatPictureDTO chatpicture in chatPictures)
+        {
+            TextMessage message = new TextMessage()
+            {
+                UserId = chatpicture.UserId,
+                Path = await FileModelService.GetFilePathWithVersionAsync(chatpicture.Path),
+                TimeStamp = chatpicture.Timestamp
+            };
+
+            messages.Add(message);
+        }
+        List<IMessage> toBeSortedMessages = new List<IMessage>(messages);
+        List<IMessage> sortedMessages = new List<IMessage>();
+        IMessage max;
+        for (int i = 0; i < messages.Count; i++)
+        {
+            max = toBeSortedMessages.Where(m => m.TimeStamp == toBeSortedMessages.Max(m => m.TimeStamp)).First();
+            sortedMessages.Add(max);
+            toBeSortedMessages.Remove(max);
+        }
+        messages = sortedMessages;
         hubConnection = new HubConnectionBuilder()
             .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
             .Build();
-
         // Listen to incoming messages
         hubConnection.On<string, string>("ReceiveMessage", (user, message) =>
         {
-            messages.Add(new ChatMessageDTO { Text = message, UserId = user, Timestamp = DateTime.Now });
+            messages.Add(new TextMessage { Text = message, UserId = user, TimeStamp = DateTime.Now });
             InvokeAsync(StateHasChanged);
         });
 
         hubConnection.On<string, string>("ReceiveImage", (user, path) =>
         {
-            chatPictures.Add(new ChatPictureDTO { Path = path, UserId = user, Timestamp = DateTime.Now });
+            messages.Add(new PictureMessage { Path = path, UserId = user, TimeStamp = DateTime.Now });
             InvokeAsync(StateHasChanged);
         });
-
         // Start connection
         await hubConnection.StartAsync();
     }
-
-
-
-    private async Task RightClickMessage(MouseEventArgs args, ChatMessageDTO message)
-    {
-        _selectedMessage = message;
-        if (_contextMenu != null)
-            await _contextMenu.OpenMenuAsync(args);
-    }
-
-    private async Task ClickMessage(MouseEventArgs args, ChatMessageDTO message)
-    {
-        _selectedMessage = message;
-        Snackbar.Add("Message clicked: " + message.Text, Severity.Info);
-        await Task.CompletedTask;
-    }
-
     private async Task SendMessage()
     {
         if (hubConnection is null || string.IsNullOrEmpty(_userid))
         {
             return;
         }
-
         if (!string.IsNullOrEmpty(MessageInput))
         {
             await hubConnection.SendAsync("SendMessage", _userid, MessageInput);
-            await ChatAPIService.CreateMessageAsync(new ChatMessageDTO { ChatRoomId = content.Id, Text = MessageInput, UserId = _userid, Timestamp = DateTime.Now});
+            await ChatAPIService.CreateMessageAsync(new ChatMessageDTO { ChatRoomId = content.Id, Text = MessageInput, UserId = _userid, Timestamp = DateTime.Now });
             MessageInput = string.Empty;
         }
-
         if (_selectedfile is not null)
         {
             var uploadedFilePath = await FileModelService.UploadFileAsync(_selectedfile);
@@ -203,5 +170,29 @@
     private async Task OnImageSelected(InputFileChangeEventArgs args)
     {
         _selectedfile = args.File;
+    }
+
+    private interface IMessage
+    {
+        public string? UserId { get; set; }
+        public string? Path { get; set; }
+        public string? Text { get; set; }
+        public DateTime TimeStamp { get; set; }
+    }
+
+    private class TextMessage : IMessage
+    {
+        public string? UserId { get; set; }
+        public string? Path { get; set; }
+        public string? Text { get; set; }
+        public DateTime TimeStamp { get; set; }
+    }
+
+    private class PictureMessage : IMessage
+    {
+        public string? UserId { get; set; }
+        public string? Path { get; set; }
+        public string? Text { get; set; }
+        public DateTime TimeStamp { get; set; }
     }
 }
