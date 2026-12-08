@@ -4,21 +4,25 @@
 
 @if (_sessionService.IsLoggedIn)
 {
-    <div class="row">
+    <div class="row PindenFont">
         <div>
-            <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Velkommen @_sessionService.Email!</b></h1>
+            <h1 class="text-center" style="margin: 15px; margin-top: 30px;"><b>Velkommen @_sessionService.Email</b></h1>
         </div>
         <div>
             <EditForm Model="model" FormName="@("LogoutForm")" OnSubmit="Logout">
-                <button type="submit">Logout</button>
+                <button type="submit" class="btn btn-secondary" style="width: 80px; top: -100px; float: right;">Log ud</button>
             </EditForm>
         </div>
     </div>
 }
 else
 {
-    <NavLink class="nav-link" href="@($"account/login")">Login</NavLink>
-    <NavLink class="nav-link" href="@($"account/register")">Register</NavLink>
+    <div class="text-center d-flex justify-content-center">
+        <a type="button" href="@($"account/login")" class="nav-link PindenFont btn btn-lg btn-block" style="background-color: #e8aeb5; width: 200px; height: 40px; margin-bottom: 15px; font-size: 27px;">Log ind</a>
+    </div>
+    <div class="text-center d-flex justify-content-center">
+        <a type="button" href="@($"account/register")" class="nav-link PindenFont btn btn-lg btn-block" style="background-color: #e8aeb5; width: 200px; height: 40px; margin-bottom: 15px; font-size: 25px;">Opret ny bruger</a>
+    </div>
 }
 
 @code {

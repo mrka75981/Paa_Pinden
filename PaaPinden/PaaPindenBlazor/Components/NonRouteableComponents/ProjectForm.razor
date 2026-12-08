@@ -5,53 +5,77 @@
 
 @if (_projectFormDTO != null)
 {
+    <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Opret projekt</b></h1>
+
     <EditForm Model="_projectFormDTO" OnValidSubmit="Submit">
         <DataAnnotationsValidator/>
-        <InputNumber @bind-Value="_projectFormDTO.Id" hidden/>
-        <div class="row mb-3">
-            <label>Title</label>
-            <InputText @bind-Value="_projectFormDTO.Title" />
-            <ValidationMessage For="() => _projectFormDTO.Title" />
-        </div>
-        <div class="row mb-3">
-            <label>Note</label>
-            <InputText @bind-Value="_projectFormDTO.Note" />
-            <ValidationMessage For="() => _projectFormDTO.Note" />
-        </div>
-        <InputHidden @bind-Value="_projectFormDTO.PicturePath" />
-        <div class="row mb-3">
-            <label>ImageFile</label>
-            <InputFile OnChange="OnImageSelected" />
-            <ValidationMessage For="() => _projectFormDTO.ImageFile" />
-        </div>
-        <div class="row mb-3">
-            <label>Needle</label>
-            <InputText @bind-Value="_projectFormDTO.Needle" />
-            <ValidationMessage For="() => _projectFormDTO.Needle" />
-        </div>
-        <div class="row mb-3">
-            <label>YarnType</label>
-            <InputText @bind-Value="_projectFormDTO.YarnType" />
-            <ValidationMessage For="() => _projectFormDTO.YarnType" />
-        </div>
-        <div class="row mb-3">
-            <label>Recipe</label>
-            <InputText @bind-Value="_projectFormDTO.Recipe" />
-            <ValidationMessage For="() => _projectFormDTO.Recipe" />
-        </div>
-        <div class="row mb-3">
-            <label>Round</label>
-            <InputNumber @bind-Value="_projectFormDTO.Round" />
-            <ValidationMessage For="() => _projectFormDTO.Round" />
-        </div>
-        <div class="row mb-3">
-            <label>Stitch</label>
-            <InputNumber @bind-Value="_projectFormDTO.Stitch" />
-            <ValidationMessage For="() => _projectFormDTO.Stitch" />
-        </div>
-        <InputHidden @bind-Value="_projectFormDTO.UserId" />
-        <button class="btn btn-primary" type="submit">@_submitButtonName</button>
-        <button class="btn btn-primary" type="button" @onclick="OnClick">Annuller</button>
+
+        <form class="PindenFont">
+            <div class="row d-flex justify-content-center">
+                <div class="col-md-2 form-group">
+                    <InputNumber @bind-Value="_projectFormDTO.Id" hidden />
+                    <div>
+                        <label class="col-form-label">Title</label>
+                        <InputText class="form-control" @bind-Value="_projectFormDTO.Title" />
+                        <ValidationMessage For="() => _projectFormDTO.Title" />
+                    </div>
+
+                    <div>
+                        <label class="col-form-label">Note</label>
+                        <InputText class="form-control" @bind-Value="_projectFormDTO.Note" />
+                        <ValidationMessage For="() => _projectFormDTO.Note" />
+                    </div>
+
+                    <InputHidden @bind-Value="_projectFormDTO.PicturePath" />
+                    <div>
+                        <label class="col-form-label">ImageFile</label>
+                        <InputFile class="form-control" OnChange="OnImageSelected" />
+                        <ValidationMessage For="() => _projectFormDTO.ImageFile" />
+                    </div>
+
+                    <div>
+                        <label class="col-form-label">Needle</label>
+                        <InputText class="form-control" @bind-Value="_projectFormDTO.Needle" />
+                        <ValidationMessage For="() => _projectFormDTO.Needle" />
+                    </div>
+                </div>
+
+                <div class="col-md-2 form-group PindenFont">
+                    <div>
+                        <label class="col-form-label">YarnType</label>
+                        <InputText class="form-control" @bind-Value="_projectFormDTO.YarnType" />
+                        <ValidationMessage For="() => _projectFormDTO.YarnType" />
+                    </div>
+
+                    <div>
+                        <label class="col-form-label">Recipe</label>
+                        <InputText class="form-control" @bind-Value="_projectFormDTO.Recipe" />
+                        <ValidationMessage For="() => _projectFormDTO.Recipe" />
+                    </div>
+
+                    <div>
+                        <label class="col-form-label">Round</label>
+                        <InputNumber class="form-control" @bind-Value="_projectFormDTO.Round" />
+                        <ValidationMessage For="() => _projectFormDTO.Round" />
+                    </div>
+
+                    <div>
+                        <label class="col-form-label">Stitch</label>
+                        <InputNumber class="form-control" @bind-Value="_projectFormDTO.Stitch" />
+                        <ValidationMessage For="() => _projectFormDTO.Stitch" />
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin: auto; width: 32%; margin-top: 30px;">
+                <InputHidden @bind-Value="_projectFormDTO.UserId" />
+                <button class="btn" type="submit" style="background-color: #e8aeb5;">@_submitButtonName</button>
+                <button class="btn btn-secondary" type="button" @onclick="OnClick">Annuller</button>
+            </div>
+
+        </form>
+        
+
     </EditForm>
 }
 

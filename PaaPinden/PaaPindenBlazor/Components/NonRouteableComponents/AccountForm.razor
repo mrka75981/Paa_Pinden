@@ -5,47 +5,68 @@
 
 @if (LoginFormInput != null)
 {
+    <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Log ind</b></h1>
+
     <EditForm Model="LoginFormInput" enctype="multipart/form-data" FormName="LoginForm" OnValidSubmit="Submit">
         <DataAnnotationsValidator />
 
-        <div class="row mb-3">
-            <label>Email</label>
-            <InputText @bind-Value="LoginFormInput.Email" />
-            <ValidationMessage For="() => LoginFormInput.Email" />
-        </div>
-        <div class="row mb-3">
-            <label>Adgangskode</label>
-            <InputText @bind-Value="LoginFormInput.Password" />
-            <ValidationMessage For="() => LoginFormInput.Password" />
-        </div>
+        <form>
+            <div class="form-group PindenFont" style="margin: auto; width: 300px;">
+                <div>
+                    <label class="col-form-label">Email</label>
+                    <InputText class="form-control" @bind-Value="LoginFormInput.Email" />
+                    <ValidationMessage For="() => LoginFormInput.Email" />
+                </div>
 
-        <button class="btn btn-primary" type="submit">@_submitButtonName</button>
-        <a href="/" class="btn btn-primary">Annuller</a>
+                <div>
+                    <label class="col-form-label">Adgangskode</label>
+                    <InputText class="form-control" @bind-Value="LoginFormInput.Password" />
+                    <ValidationMessage For="() => LoginFormInput.Password" />
+                </div>
+
+                <div style="margin-top: 30px">
+                    <button class="btn" type="submit" style="background-color: #e8aeb5;">@_submitButtonName</button>
+                    <a href="/account/look" class="btn btn-secondary">Annuller</a>
+                </div>
+            </div>
+        </form>
+
     </EditForm>
 }
 @if (RegisterFormInput != null)
 {
+    <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Opret bruger</b></h1>
+
     <EditForm Model="RegisterFormInput" enctype="multipart/form-data" FormName="RegisterForm" OnValidSubmit="Submit">
         <DataAnnotationsValidator />
 
-        <div class="row mb-3">
-            <label>Email</label>
-            <InputText @bind-Value="RegisterFormInput.Email" />
-            <ValidationMessage For="() => RegisterFormInput.Email" />
-        </div>
-        <div class="row mb-3">
-            <label>Adgangskode</label>
-            <InputText @bind-Value="RegisterFormInput.Password" />
-            <ValidationMessage For="() => RegisterFormInput.Password" />
-        </div>
-        <div class="row mb-3">
-            <label>Gentag adgangskode</label>
-            <InputText @bind-Value="RegisterFormInput.ConfirmPassword" />
-            <ValidationMessage For="() => RegisterFormInput.ConfirmPassword" />
-        </div>
+        <form>
+            <div class="form-group PindenFont" style="margin: auto; width: 300px;">
+                <div>
+                    <label class="col-form-label">Email</label>
+                    <InputText class="form-control" @bind-Value="RegisterFormInput.Email" />
+                    <ValidationMessage For="() => RegisterFormInput.Email" />
+                </div>
 
-        <button class="btn btn-primary" type="submit">@_submitButtonName</button>
-        <a href="/" class="btn btn-primary">Annuller</a>
+                <div>
+                    <label class="col-form-label">Adgangskode</label>
+                    <InputText class="form-control" @bind-Value="RegisterFormInput.Password" />
+                    <ValidationMessage For="() => RegisterFormInput.Password" />
+                </div>
+
+                <div>
+                    <label class="col-form-label">Gentag adgangskode</label>
+                    <InputText class="form-control" @bind-Value="RegisterFormInput.ConfirmPassword" />
+                    <ValidationMessage For="() => RegisterFormInput.ConfirmPassword" />
+                </div>
+
+                <div style="margin-top: 30px">
+                    <button class="btn" style="background-color: #e8aeb5;" type="submit">@_submitButtonName</button>
+                    <a href="/account/look" class="btn btn-secondary">Annuller</a>
+                </div>
+            </div>
+        </form>
+
     </EditForm>
 }
 @if (_identityAPIService.ErrorMessage != null)

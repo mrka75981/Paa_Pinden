@@ -8,18 +8,19 @@
 {
     if (_position.Directive == "read")
     {
+        <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Projekt</b></h1>
         <FullProject ProjectId="@_position.Id" DirectiveChanged="DirectiveChanged" />
     }
     else if (_position.Directive == "create" || _position.Directive == "update")
     {
-        <ProjectForm ProjectId="@_position.Id" Directive="@_position.Directive" DirectiveChanged="DirectiveChanged"/>
+        <ProjectForm ProjectId="@_position.Id" Directive="@_position.Directive" DirectiveChanged="DirectiveChanged"/> // CREATE PAGE
     }
-    else if (_projects != null && _position.Directive == null)
+    else if (_projects != null && _position.Directive == null) // VIEW PAGE
     {
+        <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Dine projekter</b></h1>
         <CascadingValue Value="@(EventCallback.Factory.Create<ProjectsPosition>(this, DirectiveChanged))" Name="Cascaded">
             <ProjectCardList Projects="_projects" />
         </CascadingValue>
-
     }
 }
 
