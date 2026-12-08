@@ -95,33 +95,61 @@
 
     private async Task Submit()
     {
-        var filepath = await FileModelService.UploadFileAsync(knittingPost.ImageFile);
-        knittingPost.KnittingPostContent.Pictures[0].Path = filepath;
-        await PaaPindenAPI.CreateKnittingPostAsync(new KnittingPostDTO
+        string? imagePath = null;
+        if (knittingPost.ImageFile != null)
+        {
+            imagePath = await FileModelService.UploadFileAsync(knittingPost.ImageFile);
+            knittingPost.KnittingPostContent.Pictures[0].Path = imagePath;
+        }
+
+        KnittingPostDTO knittingPostDTO = new KnittingPostDTO
         {
             Title = knittingPost.Title,
             TimeStamp = DateTime.Today,
-            UserId = UserId,
-            KnittingPostContent = new Content
+            UserId = UserId
+        };
+
+        ContentPicture? contentPicture;
+        ContentVideo? contentVideo;
+        Content knittingPostContent;
+        if (imagePath != null)
+        {
+            contentPicture = new ContentPicture()
+            {
+                Path = imagePath
+            };
+            contentVideo = new ContentVideo()
+            {
+                Path = imagePath
+            };
+            knittingPostContent = new Content
             {
                 Text = knittingPost.KnittingPostContent.Text,
                 Pictures = new List<ContentPicture>()
                 {
-                    new ContentPicture
-                    {
-                        Path = filepath
-                    }
+                    contentPicture
                 },
                 Videos = new List<ContentVideo>()
                 {
-                    new ContentVideo
-                    {
-                        Path = filepath
-                    }
+                    contentVideo
                 }
-            }
+            };
 
-        });
+            knittingPostDTO.KnittingPostContent = knittingPostContent;
+        }
+        else
+        {
+            knittingPostContent = new Content
+            {
+                Text = knittingPost.KnittingPostContent.Text,
+                Pictures = new List<ContentPicture>(),
+                Videos = new List<ContentVideo>()
+            };
+
+            knittingPostDTO.KnittingPostContent = knittingPostContent;
+        }
+
+        await PaaPindenAPI.CreateKnittingPostAsync(knittingPostDTO);
         NavigationManager.NavigateTo("/");
     }
 }

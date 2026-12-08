@@ -1,0 +1,22 @@
+﻿@inject NavigationManager Navigation
+@using System.Text
+@using System.Text.Json
+@using PaaPindenAPI.Data
+
+<button type="button" class="found-user-card" @onclick="NavigateToUser">
+    <span class="found-user-avatar bi bi-person-circle" aria-hidden="true"></span>
+    <span class="found-user-name">@User.UserName</span>
+    <span class="found-user-hint">Se profil <span class="bi bi-arrow-up-right" aria-hidden="true"></span></span>
+</button>
+
+@code {
+    [Parameter]
+    public User User { get; set; } = default!;
+
+    private void NavigateToUser()
+    {
+        var jsonUser = JsonSerializer.Serialize(User);
+        var encodedUserUrl = Convert.ToBase64String(Encoding.UTF8.GetBytes(jsonUser));
+        Navigation.NavigateTo($"/founduser?user={Uri.EscapeDataString(encodedUserUrl)}");
+    }
+}

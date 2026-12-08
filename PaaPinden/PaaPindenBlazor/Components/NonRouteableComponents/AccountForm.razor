@@ -1,125 +1,124 @@
 ﻿@inject IIdentityAPIService _identityAPIService
-@inject SessionService _sessionService
 @inject AccountService _accountService
 @inject NavigationManager _navigationManager
 
-@if (LoginFormInput != null)
+@if (Directive == "login" && LoginFormInput is not null)
 {
-    <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Log ind</b></h1>
-
-    <EditForm Model="LoginFormInput" enctype="multipart/form-data" FormName="LoginForm" OnValidSubmit="Submit">
+    <EditForm class="account-form" Model="LoginFormInput" FormName="LoginForm" OnValidSubmit="Submit">
         <DataAnnotationsValidator />
+        <ValidationSummary />
 
-        <form>
-            <div class="form-group PindenFont" style="margin: auto; width: 300px;">
-                <div>
-                    <label class="col-form-label">Email</label>
-                    <InputText class="form-control" @bind-Value="LoginFormInput.Email" />
-                    <ValidationMessage For="() => LoginFormInput.Email" />
-                </div>
+        <div class="account-field">
+            <label for="login-email">E-mail</label>
+            <InputText id="login-email" class="form-control" type="email" autocomplete="email" @bind-Value="LoginFormInput.Email" />
+            <ValidationMessage For="() => LoginFormInput.Email" />
+        </div>
+        <div class="account-field">
+            <label for="login-password">Adgangskode</label>
+            <InputText id="login-password" class="form-control" type="password" autocomplete="current-password" @bind-Value="LoginFormInput.Password" />
+            <ValidationMessage For="() => LoginFormInput.Password" />
+        </div>
 
-                <div>
-                    <label class="col-form-label">Adgangskode</label>
-                    <InputText class="form-control" @bind-Value="LoginFormInput.Password" />
-                    <ValidationMessage For="() => LoginFormInput.Password" />
-                </div>
-
-                <div style="margin-top: 30px">
-                    <button class="btn" type="submit" style="background-color: #e8aeb5;">@_submitButtonName</button>
-                    <a href="/account/look" class="btn btn-secondary">Annuller</a>
-                </div>
-            </div>
-        </form>
-
+        <div class="account-actions">
+            <button class="account-submit" type="submit" disabled="@_identityAPIService.IsBusy">
+                @(_identityAPIService.IsBusy ? "Logger ind..." : "Log ind")
+            </button>
+            <a class="account-cancel" href="/">Tilbage</a>
+        </div>
+        <p class="account-switch">Har du ikke en konto? <a href="/account/register">Opret en her</a></p>
     </EditForm>
 }
-@if (RegisterFormInput != null)
+else if (Directive == "register" && RegisterFormInput is not null)
 {
-    <h1 class="PindenFont text-center" style="margin: 15px; margin-top: 30px;"><b>Opret bruger</b></h1>
-
-    <EditForm Model="RegisterFormInput" enctype="multipart/form-data" FormName="RegisterForm" OnValidSubmit="Submit">
+    <EditForm class="account-form" Model="RegisterFormInput" FormName="RegisterForm" OnValidSubmit="Submit">
         <DataAnnotationsValidator />
+        <ValidationSummary />
 
-        <form>
-            <div class="form-group PindenFont" style="margin: auto; width: 300px;">
-                <div>
-                    <label class="col-form-label">Email</label>
-                    <InputText class="form-control" @bind-Value="RegisterFormInput.Email" />
-                    <ValidationMessage For="() => RegisterFormInput.Email" />
-                </div>
+        <div class="account-field">
+            <label for="register-email">E-mail</label>
+            <InputText id="register-email" class="form-control" type="email" autocomplete="email" @bind-Value="RegisterFormInput.Email" />
+            <ValidationMessage For="() => RegisterFormInput.Email" />
+        </div>
+        <div class="account-field">
+            <label for="register-password">Adgangskode</label>
+            <InputText id="register-password" class="form-control" type="password" autocomplete="new-password" @bind-Value="RegisterFormInput.Password" />
+            <ValidationMessage For="() => RegisterFormInput.Password" />
+        </div>
+        <div class="account-field">
+            <label for="register-confirm-password">Gentag adgangskode</label>
+            <InputText id="register-confirm-password" class="form-control" type="password" autocomplete="new-password" @bind-Value="RegisterFormInput.ConfirmPassword" />
+            <ValidationMessage For="() => RegisterFormInput.ConfirmPassword" />
+        </div>
 
-                <div>
-                    <label class="col-form-label">Adgangskode</label>
-                    <InputText class="form-control" @bind-Value="RegisterFormInput.Password" />
-                    <ValidationMessage For="() => RegisterFormInput.Password" />
-                </div>
-
-                <div>
-                    <label class="col-form-label">Gentag adgangskode</label>
-                    <InputText class="form-control" @bind-Value="RegisterFormInput.ConfirmPassword" />
-                    <ValidationMessage For="() => RegisterFormInput.ConfirmPassword" />
-                </div>
-
-                <div style="margin-top: 30px">
-                    <button class="btn" style="background-color: #e8aeb5;" type="submit">@_submitButtonName</button>
-                    <a href="/account/look" class="btn btn-secondary">Annuller</a>
-                </div>
-            </div>
-        </form>
-
+        <div class="account-actions">
+            <button class="account-submit" type="submit" disabled="@_identityAPIService.IsBusy">
+                @(_identityAPIService.IsBusy ? "Opretter konto..." : "Opret konto")
+            </button>
+            <a class="account-cancel" href="/">Tilbage</a>
+        </div>
+        <p class="account-switch">Har du allerede en konto? <a href="/account/login">Log ind</a></p>
     </EditForm>
 }
-@if (_identityAPIService.ErrorMessage != null)
+
+@if (_identityAPIService.SuccessMessage is not null)
 {
-    <div class="alert alert-danger" role="alert">
-        <div>@_identityAPIService.ErrorMessage</div>
-        @foreach (var error in _identityAPIService.ApiErrors)
+    <div class="account-alert account-alert-success" role="status">
+        @_identityAPIService.SuccessMessage
+        <a href="/account/login">Log ind her</a>
+    </div>
+}
+
+@if (_identityAPIService.ErrorMessage is not null)
+{
+    <div class="account-alert account-alert-error" role="alert">
+        <strong>@_identityAPIService.ErrorMessage</strong>
+        @if (_identityAPIService.ApiErrors.Count > 0)
         {
-            <div>@error</div>
+            <ul>
+                @foreach (var error in _identityAPIService.ApiErrors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
         }
     </div>
 }
 
 @code {
-    private string? _submitButtonName;
-
     [Parameter]
     public string? Directive { get; set; }
+
     [SupplyParameterFromForm(FormName = "LoginForm")]
     public LoginModel? LoginFormInput { get; set; }
+
     [SupplyParameterFromForm(FormName = "RegisterForm")]
     public RegisterModel? RegisterFormInput { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnParametersSet()
     {
-        switch (Directive)
+        if (Directive == "login")
         {
-            case "login":
-                _submitButtonName = "Login";
-                LoginFormInput ??= new LoginModel();
-                break;
-            case "register":
-                _submitButtonName = "Register";
-                RegisterFormInput ??= new RegisterModel();
-                break;
+            LoginFormInput ??= new LoginModel();
+        }
+        else if (Directive == "register")
+        {
+            RegisterFormInput ??= new RegisterModel();
         }
     }
 
     private async Task Submit()
     {
-        switch (Directive)
+        if (Directive == "login" && LoginFormInput is not null)
         {
-            case "login":
-                if (LoginFormInput != null) { await _accountService.Login(LoginFormInput); }
-                break;
-            case "register":
-                if (RegisterFormInput != null) { await _accountService.Register(RegisterFormInput); }
-                break;
+            await _accountService.Login(LoginFormInput);
+            if (_identityAPIService.ErrorMessage is null)
+            {
+                _navigationManager.NavigateTo("/account/look", forceLoad: true);
+            }
         }
-
-        if (_identityAPIService.ErrorMessage == null) 
-        { 
-            _navigationManager.NavigateTo("/account/look"); 
+        else if (Directive == "register" && RegisterFormInput is not null)
+        {
+            await _accountService.Register(RegisterFormInput);
         }
     }
 }

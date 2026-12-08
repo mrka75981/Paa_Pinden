@@ -10,7 +10,6 @@ namespace PaaPindenBlazor.Services
         public List<string> ApiErrors { get; }
 
         Task HandleLoginAsync(LoginModel loginModel);
-        void Logout();
         Task HandleRegisterAsync(RegisterModel registerModel);
     }
 }

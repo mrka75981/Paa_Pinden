@@ -18,6 +18,7 @@ namespace PaaPindenBlazor
             builder.Services.AddScoped<IPaaPindenAPIService, PaaPindenAPIService>();
             builder.Services.AddScoped<IFileModelService, FileModelService>();
             builder.Services.AddScoped<IConversionService, ConversionService>();
+            builder.Services.AddScoped<ISearchService, SearchService>();
 
             builder.Services.AddTransient<AuthHeaderHandler>();
 

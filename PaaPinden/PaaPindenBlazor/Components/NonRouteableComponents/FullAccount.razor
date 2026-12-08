@@ -1,37 +1,168 @@
-﻿@inject SessionService _sessionService
+﻿@using System.ComponentModel.DataAnnotations
+@inject SessionService _sessionService
 @inject AccountService _accountService
 @inject NavigationManager _navigationManager
 
 @if (_sessionService.IsLoggedIn)
 {
-    <div class="row PindenFont">
-        <div>
-            <h1 class="text-center" style="margin: 15px; margin-top: 30px;"><b>Velkommen @_sessionService.Email</b></h1>
-        </div>
-        <div>
-            <EditForm Model="model" FormName="@("LogoutForm")" OnSubmit="Logout">
-                <button type="submit" class="btn btn-secondary" style="width: 80px; top: -100px; float: right;">Log ud</button>
-            </EditForm>
-        </div>
-    </div>
+    @if (Compact)
+    {
+        <a class="account-header-link" href="/account/look" aria-label="Min konto: @_sessionService.Email">
+            <span class="account-header-icon bi bi-person-fill" aria-hidden="true"></span>
+            <span class="account-header-name">@_sessionService.Email</span>
+        </a>
+    }
+    else
+    {
+        <section class="account-panel" aria-label="Konto">
+            <p class="account-eyebrow">Din konto</p>
+            <h1>Administrer profil</h1>
+            <p class="account-description">Opdatér dine oplysninger og tilpas din profil.</p>
+
+            @if (_isEditingProfile)
+            {
+                <EditForm class="profile-management-form" Model="_profile">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="profile-field">
+                        <label for="profile-username">Brugernavn</label>
+                        <InputText id="profile-username" class="form-control" autocomplete="username" @bind-Value="_profile.UserName" />
+                        <ValidationMessage For="() => _profile.UserName" />
+                    </div>
+                    <div class="profile-field">
+                        <label for="profile-email">E-mail</label>
+                        <InputText id="profile-email" class="form-control" type="email" autocomplete="email" @bind-Value="_profile.Email" />
+                        <ValidationMessage For="() => _profile.Email" />
+                    </div>
+                    <div class="profile-field">
+                        <label for="profile-phone">Telefonnummer <span>(valgfrit)</span></label>
+                        <InputText id="profile-phone" class="form-control" type="tel" autocomplete="tel" @bind-Value="_profile.PhoneNumber" />
+                        <ValidationMessage For="() => _profile.PhoneNumber" />
+                    </div>
+                    <div class="profile-field">
+                        <label for="profile-bio">Om mig <span>(valgfrit)</span></label>
+                        <InputTextArea id="profile-bio" class="form-control" rows="4" maxlength="240" @bind-Value="_profile.Bio" />
+                    </div>
+                    <div class="profile-field">
+                        <label for="profile-picture">Profilbillede<span>(valgfrit)</span></label>
+                        <InputFile name="knittingPost.ImageFile" accept="image/*" class="form-control" />
+                    </div>
+                    <div class="profile-actions">
+                        <button class="account-submit" type="submit">Gem ændringer</button>
+                        <a class="account-cancel-button" href="/account/look">Annuller</a>
+                    </div>
+                </EditForm>
+            }
+            else
+            {
+                <div class="account-user justify-content-between">
+                    <div>
+                        <span class="account-user-icon bi bi-person-circle" aria-hidden="true"></span>
+                        <div class="account-user-details">
+                            <span class="account-user-label">@_profile.UserName</span>
+                            <strong>@_profile.Email</strong>
+                            @if (!string.IsNullOrWhiteSpace(_profile.PhoneNumber))
+                            {
+                                <span class="profile-phone-summary">@_profile.PhoneNumber</span>
+                            }
+                        </div>
+                    </div>
+                    <a class="profile-edit-button" href="/account/edit" aria-label="Rediger profil" title="Rediger profil">
+                        <span class="bi bi-pencil-fill" aria-hidden="true"></span>
+                    </a>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(_profile.Bio))
+                {
+                    <p class="profile-bio-summary">@_profile.Bio</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(_profileNotice))
+                {
+                    <p class="profile-preview-notice" role="status">@_profileNotice</p>
+                }
+                
+                
+                <EditForm class="account-logout-form" Model="model" FormName="LogoutForm" OnSubmit="Logout">
+                    <button class="account-logout" type="submit">Log ud</button>
+                </EditForm>
+            }
+        </section>
+    }
+}
+else if (Compact)
+{
+    <a class="account-header-link" href="/account/login" aria-label="Du er ikke logget ind. Log ind">
+        <span class="account-header-icon bi bi-person-fill" aria-hidden="true"></span>
+        <span class="account-header-name">Gæst · Log ind</span>
+    </a>
 }
 else
 {
-    <div class="text-center d-flex justify-content-center">
-        <a type="button" href="@($"account/login")" class="nav-link PindenFont btn btn-lg btn-block" style="background-color: #e8aeb5; width: 200px; height: 40px; margin-bottom: 15px; font-size: 27px;">Log ind</a>
-    </div>
-    <div class="text-center d-flex justify-content-center">
-        <a type="button" href="@($"account/register")" class="nav-link PindenFont btn btn-lg btn-block" style="background-color: #e8aeb5; width: 200px; height: 40px; margin-bottom: 15px; font-size: 25px;">Opret ny bruger</a>
-    </div>
+    <section class="account-panel account-panel-signed-out" aria-label="Konto">
+        <p class="account-eyebrow">På Pinden</p>
+        <h1>Velkommen</h1>
+        <p class="account-description">Log ind for at fortsætte, eller opret en konto for at blive en del af fællesskabet.</p>
+        <div class="account-panel-actions">
+            <a class="account-nav-link account-nav-register" href="/account/register">Opret konto</a>
+            <a class="account-nav-link" href="/account/login">Log ind</a>
+        </div>
+    </section>
 }
 
 @code {
     private string model = string.Empty;
+    private ProfileEditor _profile = new();
+    private ProfileEditor _originalProfile = new();
+    private bool _isEditingProfile;
+    private string? _profileNotice;
+
+    [Parameter]
+    public bool Compact { get; set; }
+
+    [Parameter]
+    public bool EditMode { get; set; }
+
+    protected override void OnInitialized()
+    {
+        var email = _sessionService.Email ?? string.Empty;
+        var userName = email.Contains('@') ? email[..email.IndexOf('@')] : email;
+        _profile = new ProfileEditor { UserName = userName, Email = email };
+        _originalProfile = CopyProfile(_profile);
+        _isEditingProfile = EditMode;
+    }
+
+    private static ProfileEditor CopyProfile(ProfileEditor profile) => new()
+    {
+        UserName = profile.UserName,
+        Email = profile.Email,
+        PhoneNumber = profile.PhoneNumber,
+        Bio = profile.Bio,
+        ProfilePictureUrl = profile.ProfilePictureUrl
+    };
 
     private async Task Logout()
     {
         await _accountService.Logout();
+        _navigationManager.NavigateTo("/", forceLoad: true);
+    }
 
-        _navigationManager.NavigateTo("/");
+    private sealed class ProfileEditor
+    {
+        [Required(ErrorMessage = "Brugernavn skal udfyldes.")]
+        [StringLength(30, MinimumLength = 3, ErrorMessage = "Brugernavn skal være mellem 3 og 30 tegn.")]
+        public string UserName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "E-mail skal udfyldes.")]
+        [EmailAddress(ErrorMessage = "Indtast en gyldig e-mailadresse.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Phone(ErrorMessage = "Indtast et gyldigt telefonnummer.")]
+        public string? PhoneNumber { get; set; }
+
+        [StringLength(240, ErrorMessage = "Beskrivelsen må højst være 240 tegn.")]
+        public string? Bio { get; set; }
+
+        [Url(ErrorMessage = "Indtast en gyldig URL.")]
+        public string? ProfilePictureUrl { get; set; }
     }
 }
