@@ -95,14 +95,24 @@
 
        };
 
-        content = await ChatAPIService.GetChatRoomAsync(_userid,recieveruserid);
+        var contentcompare = await ChatAPIService.GetChatRoomAsync(_userid,recieveruserid);
+        var contentcompare2 = await ChatAPIService.GetChatRoomAsync(recieveruserid, _userid);
+
+
+        if ((contentcompare.UserId1 == _userid || contentcompare.UserId2 == _userid) && (contentcompare.UserId1 == recieveruserid || contentcompare.UserId2 == recieveruserid))
+        {
+            content = contentcompare;
+        } 
+        else if ((contentcompare2.UserId1 == _userid || contentcompare2.UserId2 == _userid) && (contentcompare2.UserId1 == recieveruserid || contentcompare2.UserId2 == recieveruserid))
+        {
+            content = contentcompare2;
+        }
 
         if (content.Id == 0)
         {
             await ChatAPIService.CreateChatRoomAsync(CreateChatRoom);
             content = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
         }
-
         messages = content.Messages;
         chatPictures = content.Pictures;
 
@@ -153,7 +163,7 @@
         if (!string.IsNullOrEmpty(MessageInput))
         {
             await hubConnection.SendAsync("SendMessage", _userid, MessageInput);
-            await ChatAPIService.CreateMessageAsync(new ChatMessageDTO { ChatRoomId = content.Id, Text = MessageInput, UserId = _userid });
+            await ChatAPIService.CreateMessageAsync(new ChatMessageDTO { ChatRoomId = content.Id, Text = MessageInput, UserId = _userid, Timestamp = DateTime.Now});
             MessageInput = string.Empty;
         }
 
@@ -161,6 +171,7 @@
         {
             var uploadedFilePath = await FileModelService.UploadFileAsync(_selectedfile);
             var imageUrl = await FileModelService.GetFilePathWithVersionAsync(uploadedFilePath);
+            await ChatAPIService.CreatePictureAsync(new ChatPictureDTO { ChatRoomId = content.Id, UserId = _userid, Path = uploadedFilePath, Timestamp = DateTime.Now });
             await hubConnection.SendAsync("SendImage", _userid, imageUrl);
             _selectedfile = null;
         }
