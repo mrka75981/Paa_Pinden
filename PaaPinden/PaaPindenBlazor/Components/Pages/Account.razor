@@ -20,6 +20,16 @@
             <AccountForm Directive="@Directive" />
         </section>
     }
+    else if (Directive == "manageinfo")
+    {
+        <section class="account-card">
+            <div class="account-card-heading">
+                <p class="account-eyebrow">På Pinden</p>
+                <h1>@("Ændr adgangskode")</h1>
+            </div>
+            <AccountForm Directive="@Directive" />
+        </section>
+    }
     else
     {
         <section class="account-card account-not-found">

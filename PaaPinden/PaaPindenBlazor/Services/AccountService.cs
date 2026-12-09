@@ -65,5 +65,12 @@ namespace PaaPindenBlazor.Services
         {
             await _identityAPIService.HandleRegisterAsync(registerModel);
         }
+
+        public async Task ManageInfo(ManageInfoModel manageInfoModel)
+        {
+            await _identityAPIService.HandleManageInfoAsync(manageInfoModel);
+            await Logout();
+            await Login(new LoginModel() { Email = manageInfoModel.Email, Password = manageInfoModel.NewPassword });
+        }
     }
 }
