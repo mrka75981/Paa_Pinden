@@ -1,11 +1,14 @@
 ﻿<div class="card-body">
     @if (comments.Count >= 1)
     {
-        @for (int i = 0; i < 2; i++)
+        int count = 0;
+        @foreach (Comment comment in comments)
         {
-            if (comments[i] != null)
+            <UserComment comment="comment"/>
+            count++;
+            if(count == 2)
             {
-                <UserComment comment="comments[i]" />
+                break;
             }
         }
         @if (extraCommentCount > 0)
@@ -34,10 +37,10 @@
     {
         comments = new List<Comment>();
         comments.Add(new Comment { Text = "No comments yet.", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
-        // comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
-        // comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
-        // comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
-        // comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
+        comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
+        comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
+        comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
+        comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
 
         extraCommentCount = comments.Count - 2;
     }
