@@ -16,4 +16,10 @@
     <Folder Include="wwwroot\images\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
+    <PackageReference Include="MudBlazor" Version="9.14.0" />
+    <PackageReference Include="MudX.MudBlazor.Extension" Version="9.14.1" />
+  </ItemGroup>
+
 </Project>

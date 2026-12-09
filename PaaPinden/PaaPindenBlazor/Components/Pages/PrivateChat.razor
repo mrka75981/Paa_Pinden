@@ -1,0 +1,193 @@
+﻿@page "/chat/{recieveruserid}"
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.SignalR.Client
+@using MudX
+@rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+@inject IFileModelService FileModelService
+@inject SessionService SessionService
+@inject IChatAPIService ChatAPIService
+
+@{
+    ChatBubblePosition position = MudX.ChatBubblePosition.End;
+    @foreach (Message message in messages)
+    {
+        position = _userid == message.UserId ? MudX.ChatBubblePosition.End : MudX.ChatBubblePosition.Start;
+
+        <MudXChat ChatPosition="@position">
+            <MudAvatar>@message.UserId</MudAvatar>
+            <MudXChatHeader Name="@message.UserId" Time="@($"{message.TimeStamp.ToShortTimeString()} {message.TimeStamp.Date.ToString("dd/MM/yyyy")}")" />
+            <MudXChatBubble>
+                @if (message.GetType().Name == "TextMessage")
+                {
+                    @((message as TextMessage).Text)
+                }
+                @if (message.GetType().Name == "PictureMessage")
+                {
+                    <img src="@((message as PictureMessage).Path))" alt="Chat image" />
+                
+                }
+            </MudXChatBubble>
+        </MudXChat>
+    }
+}
+<div>
+    <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
+    <button @onclick="SendMessage">Send</button>
+    <InputFile OnChange="OnImageSelected" accept="image/*">Vælg fil</InputFile>
+</div>
+
+@code {
+    #nullable enable
+    private ChatRoomResponseDTO content = new ChatRoomResponseDTO();
+    private List<ChatMessageDTO> chatmessages = new List<ChatMessageDTO>();
+    private List<ChatPictureDTO> chatPictures = new List<ChatPictureDTO>();
+    private ChatMessageDTO? _selectedMessage;
+    private string? MessageInput;
+    private HubConnection? hubConnection;
+    private IBrowserFile? _selectedfile;
+    private string? _userid;
+    private List<Message>? messages = new ();
+    [Parameter]
+    public string? recieveruserid { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        _userid = SessionService.UserId;
+        ChatRoomDTO CreateChatRoom = new ChatRoomDTO
+        {
+            UserId1 = _userid,
+            UserId2 = recieveruserid
+        };
+
+        var contentcompare = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
+        var contentcompare2 = await ChatAPIService.GetChatRoomAsync(recieveruserid, _userid);
+
+
+        if ((contentcompare.UserId1 == _userid || contentcompare.UserId2 == _userid) && (contentcompare.UserId1 == recieveruserid || contentcompare.UserId2 == recieveruserid))
+        {
+            content = contentcompare;
+        }
+        else if ((contentcompare2.UserId1 == _userid || contentcompare2.UserId2 == _userid) && (contentcompare2.UserId1 == recieveruserid || contentcompare2.UserId2 == recieveruserid))
+        {
+            content = contentcompare2;
+        }
+
+        if (content.Id == 0)
+        {
+            await ChatAPIService.CreateChatRoomAsync(CreateChatRoom);
+            content = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
+        }
+        chatmessages = content.Messages;
+        chatPictures = content.Pictures;
+        messages = new List<Message>();
+        foreach (ChatMessageDTO chatmessage in chatmessages)
+        {
+            TextMessage message = new TextMessage()
+            {
+                UserId = chatmessage.UserId,
+                Text = chatmessage.Text,
+                TimeStamp = chatmessage.Timestamp
+            };
+
+            messages.Add(message);
+        }
+        foreach (ChatPictureDTO chatpicture in chatPictures)
+        {
+            PictureMessage message = new PictureMessage()
+            {
+                UserId = chatpicture.UserId,
+                Path = await FileModelService.GetFilePathWithVersionAsync(chatpicture.Path),
+                TimeStamp = chatpicture.Timestamp
+            };
+
+            messages.Add(message);
+        }
+        List<Message> toBeSortedMessages = new List<Message>(messages);
+        List<Message> sortedMessages = new List<Message>();
+        Message max;
+        for (int i = 0; i < messages.Count; i++)
+        {
+            max = toBeSortedMessages.Where(m => m.TimeStamp.Second == toBeSortedMessages.Max(m => m.TimeStamp.Second)).First();
+            sortedMessages.Add(max);
+            toBeSortedMessages.Remove(max);
+        }
+        messages = sortedMessages;
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
+            .Build();
+        // Listen to incoming messages
+        hubConnection.On<string, string>("ReceiveMessage", (user, message) =>
+        {
+            messages.Add(new TextMessage { Text = message, UserId = user, TimeStamp = DateTime.Now });
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<string, string>("ReceiveImage", (user, path) =>
+        {
+            messages.Add(new PictureMessage { Path = path, UserId = user, TimeStamp = DateTime.Now });
+            InvokeAsync(StateHasChanged);
+        });
+        // Start connection
+        await hubConnection.StartAsync();
+    }
+    private async Task SendMessage()
+    {
+        if (hubConnection is null || string.IsNullOrEmpty(_userid))
+        {
+            return;
+        }
+        if (!string.IsNullOrEmpty(MessageInput))
+        {
+            await hubConnection.SendAsync("SendMessage", _userid, MessageInput);
+            await ChatAPIService.CreateMessageAsync(new ChatMessageDTO { ChatRoomId = content.Id, Text = MessageInput, UserId = _userid, Timestamp = DateTime.Now });
+            MessageInput = string.Empty;
+        }
+        if (_selectedfile is not null)
+        {
+            var uploadedFilePath = await FileModelService.UploadFileAsync(_selectedfile);
+            var imageUrl = await FileModelService.GetFilePathWithVersionAsync(uploadedFilePath);
+            await ChatAPIService.CreatePictureAsync(new ChatPictureDTO { ChatRoomId = content.Id, UserId = _userid, Path = uploadedFilePath, Timestamp = DateTime.Now });
+            await hubConnection.SendAsync("SendImage", _userid, imageUrl);
+            _selectedfile = null;
+        }
+    }
+
+    private async Task SendOnEnter(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SendMessage();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+
+    private async Task OnImageSelected(InputFileChangeEventArgs args)
+    {
+        _selectedfile = args.File;
+    }
+
+    private abstract class Message
+    {
+        public string? UserId { get; set; }
+        public DateTime TimeStamp { get; set; }
+    }
+
+    private class TextMessage : Message
+    {
+        public string? Text { get; set; }
+    }
+
+    private class PictureMessage : Message
+    {
+        public string? Path { get; set; }
+    }
+}
