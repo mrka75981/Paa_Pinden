@@ -9,19 +9,22 @@
 @inject IChatAPIService ChatAPIService
 
 @{
-    ChatBubblePosition position = MudX.ChatBubblePosition.Start;
-    @foreach (IMessage message in messages)
+    ChatBubblePosition position = MudX.ChatBubblePosition.End;
+    @foreach (Message message in messages)
     {
-        position = _userid == message.UserId ? MudX.ChatBubblePosition.Start : MudX.ChatBubblePosition.End;
+        position = _userid == message.UserId ? MudX.ChatBubblePosition.End : MudX.ChatBubblePosition.Start;
 
         <MudXChat ChatPosition="@position">
             <MudAvatar>@message.UserId</MudAvatar>
-            <MudXChatHeader Name="@message.UserId" Time="@message.TimeStamp.ToShortTimeString()" />
+            <MudXChatHeader Name="@message.UserId" Time="@($"{message.TimeStamp.ToShortTimeString()} {message.TimeStamp.Date.ToString("dd/MM/yyyy")}")" />
             <MudXChatBubble>
-                @message.Text
-                @if (message.Path != null)
+                @if (message.GetType().Name == "TextMessage")
                 {
-                    <img src="@(message.Path))" alt="Chat image" />
+                    @((message as TextMessage).Text)
+                }
+                @if (message.GetType().Name == "PictureMessage")
+                {
+                    <img src="@((message as PictureMessage).Path))" alt="Chat image" />
                 
                 }
             </MudXChatBubble>
@@ -44,7 +47,7 @@
     private HubConnection? hubConnection;
     private IBrowserFile? _selectedfile;
     private string? _userid;
-    private List<IMessage>? messages = new ();
+    private List<Message>? messages = new ();
     [Parameter]
     public string? recieveruserid { get; set; }
 
@@ -78,7 +81,7 @@
         }
         chatmessages = content.Messages;
         chatPictures = content.Pictures;
-        messages = new List<IMessage>();
+        messages = new List<Message>();
         foreach (ChatMessageDTO chatmessage in chatmessages)
         {
             TextMessage message = new TextMessage()
@@ -92,7 +95,7 @@
         }
         foreach (ChatPictureDTO chatpicture in chatPictures)
         {
-            TextMessage message = new TextMessage()
+            PictureMessage message = new PictureMessage()
             {
                 UserId = chatpicture.UserId,
                 Path = await FileModelService.GetFilePathWithVersionAsync(chatpicture.Path),
@@ -101,12 +104,12 @@
 
             messages.Add(message);
         }
-        List<IMessage> toBeSortedMessages = new List<IMessage>(messages);
-        List<IMessage> sortedMessages = new List<IMessage>();
-        IMessage max;
+        List<Message> toBeSortedMessages = new List<Message>(messages);
+        List<Message> sortedMessages = new List<Message>();
+        Message max;
         for (int i = 0; i < messages.Count; i++)
         {
-            max = toBeSortedMessages.Where(m => m.TimeStamp == toBeSortedMessages.Max(m => m.TimeStamp)).First();
+            max = toBeSortedMessages.Where(m => m.TimeStamp.Second == toBeSortedMessages.Max(m => m.TimeStamp.Second)).First();
             sortedMessages.Add(max);
             toBeSortedMessages.Remove(max);
         }
@@ -172,27 +175,19 @@
         _selectedfile = args.File;
     }
 
-    private interface IMessage
+    private abstract class Message
     {
         public string? UserId { get; set; }
-        public string? Path { get; set; }
-        public string? Text { get; set; }
         public DateTime TimeStamp { get; set; }
     }
 
-    private class TextMessage : IMessage
+    private class TextMessage : Message
     {
-        public string? UserId { get; set; }
-        public string? Path { get; set; }
         public string? Text { get; set; }
-        public DateTime TimeStamp { get; set; }
     }
 
-    private class PictureMessage : IMessage
+    private class PictureMessage : Message
     {
-        public string? UserId { get; set; }
         public string? Path { get; set; }
-        public string? Text { get; set; }
-        public DateTime TimeStamp { get; set; }
     }
 }
