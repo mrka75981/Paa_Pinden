@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using PaaPindenAPI.Repositories;
 using Shared.DTOs;
 using Shared.Models;
@@ -10,10 +12,12 @@ namespace PaaPindenAPI.Controllers
     public class UserController : ControllerBase
     {
         private readonly IUserRepository _userRepository;
+        private readonly UserManager<User> _userManager;
 
-        public UserController(IUserRepository userRepository)
+        public UserController(IUserRepository userRepository, UserManager<User> userManager)
         {
             _userRepository = userRepository;
+            _userManager = userManager;
         }
 
         [HttpGet]
@@ -34,11 +38,18 @@ namespace PaaPindenAPI.Controllers
             return Ok(users);
         }
 
+        [Authorize]
         [HttpPut]
         public async Task<IActionResult> UpdateUserAsync(UserDTO userDTO)
         {
             try
             {
+                string? userId = _userManager.GetUserId(User);
+                if (userDTO.UserId != userId)
+                {
+                    throw new UnauthorizedAccessException();
+                }
+
                 await _userRepository.UpdateUserAsync(userDTO);
             }
             catch (Exception e)
