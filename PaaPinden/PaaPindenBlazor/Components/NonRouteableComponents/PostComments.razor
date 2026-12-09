@@ -1,4 +1,8 @@
-﻿<div class="card-body">
+﻿@rendermode InteractiveServer
+
+<div class="card-body">
+    <InputText class="input-group" @bind-Value="newCommentString">Kommenter lil bro</InputText>
+    <button class="btn btn-secondary" @onclick="CommentBtn">Kommenter</button>
     @if (comments.Count >= 1)
     {
         int count = 0;
@@ -33,15 +37,22 @@
     int commentCount = 0;
     int extraCommentCount = 0;
 
+    string newCommentString = string.Empty;
+
     protected override void OnParametersSet()
     {
-        comments = new List<Comment>();
-        comments.Add(new Comment { Text = "No comments yet.", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
-        comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
-        comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
-        comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
-        comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
+        // comments.Add(new Comment { Text = "No comments yet.", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
+        // comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
+        // comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
+        // comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
+        // comments.Add(new Comment { Text = "Be the first to comment!", UserId = "7344777e-bac7-48e9-927c-81408ee72d5b" });
 
         extraCommentCount = comments.Count - 2;
+    }
+
+    void CommentBtn()
+    {
+        Comment newComment = new Comment() { Text = newCommentString };
+        comments.Add(newComment);
     }
 }
