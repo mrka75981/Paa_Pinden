@@ -179,5 +179,20 @@ namespace PaaPindenBlazor.Services
             using var response = await httpClient.SendAsync(request);
             return await response.Content.ReadFromJsonAsync<List<User>>();
         }
+
+        public async Task<List<string>?> UpdateUserAsync(UserDTO userDTO)
+        {
+            using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+            var userDTOjson = JsonSerializer.Serialize(userDTO);
+            using var request = new HttpRequestMessage(HttpMethod.Put, $"api/User");
+            request.Content = new StringContent(
+                userDTOjson,
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            using var response = await httpClient.SendAsync(request);
+            ErrorsDTO? errorsDTO = await response.Content.ReadFromJsonAsync<ErrorsDTO>();
+            return errorsDTO?.Errors;
+        }
     }
 }

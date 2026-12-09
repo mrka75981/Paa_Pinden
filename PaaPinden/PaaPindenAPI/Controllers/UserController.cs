@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using PaaPindenAPI.Repositories;
+using Shared.DTOs;
+using Shared.Models;
 
 namespace PaaPindenAPI.Controllers
 {
@@ -30,6 +32,27 @@ namespace PaaPindenAPI.Controllers
             if (users == null)
                 return NotFound();
             return Ok(users);
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> UpdateUserAsync(UserDTO userDTO)
+        {
+            try
+            {
+                await _userRepository.UpdateUserAsync(userDTO);
+            }
+            catch (Exception e)
+            {
+                List<string> errors = new List<string>();
+                while (e.InnerException != null)
+                {
+                    errors.Add(e.Message);
+                    e = e.InnerException;
+                }
+                return BadRequest(new ErrorsDTO() { Errors = errors });
+            }
+
+            return Ok();
         }
     }
 }
