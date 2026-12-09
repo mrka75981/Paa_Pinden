@@ -24,7 +24,11 @@ namespace PaaPindenAPI.Controllers
             {
                 return BadRequest();
             }
-
+            int chatRoomId = await _chatRepository.CheckChatRoomExistenceAsync(chatRoomDTO.UserId1, chatRoomDTO.UserId2);
+            if (chatRoomId != 0)
+            {
+                return BadRequest();
+            }
             ChatRoom chatRoom = new ChatRoom()
             {
                 UserId1 = chatRoomDTO.UserId1,
@@ -82,16 +86,18 @@ namespace PaaPindenAPI.Controllers
             await _chatRepository.CreateChatPicture(chatPicture);
             return Ok();
         }
-        [HttpGet("{chatRoomId}")]
-        public async Task<IActionResult> GetChatRoomAsync(int chatRoomId)
+        [HttpGet("{userId1}/{userId2}")]
+        public async Task<IActionResult> GetChatRoomAsync(string userId1, string userId2)
         {
-            if (chatRoomId <= 0)
+            if (userId1 == null || userId2 == null)
+            {
                 return BadRequest();
-
-            var chatRoom = await _chatRepository.GetChatRoomAsync(chatRoomId);
+            }
+            var chatRoom = await _chatRepository.GetChatRoomAsync(userId1, userId2);
             if (chatRoom == null)
+            {
                 return BadRequest();
-
+            }
             ChatRoomResponseDTO chatRoomDTO = new()
             {
                 Id = chatRoom.Id,

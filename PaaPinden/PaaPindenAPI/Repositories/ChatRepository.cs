@@ -54,19 +54,28 @@ namespace PaaPindenAPI.Repositories
             }
         }
 
-        public async Task<ChatRoom> GetChatRoomAsync(int chatRoomId)
+        public async Task<ChatRoom> GetChatRoomAsync(string userId1, string userId2)
         {
             var chatRoom = await _paaPindenContext.ChatRooms
                 .Include(c => c.ChatMessages)
                    .ThenInclude(cm => cm.ChatMessage)
                .Include(c => c.ChatPictures)
                    .ThenInclude(cp => cp.ChatPicture)
-               .FirstOrDefaultAsync(c => c.Id == chatRoomId);
+               .FirstOrDefaultAsync(c => c.UserId1 == userId1 && c.UserId2 == userId2);
 
             if (chatRoom == null)
                 return null;
 
             return chatRoom;
         }
+
+        public async Task<int> CheckChatRoomExistenceAsync(string userId1, string userId2)
+        {
+            var chatRoom = await _paaPindenContext.ChatRooms.FirstOrDefaultAsync(u => u.UserId1 == userId1 && u.UserId2 == userId2);
+            if (chatRoom != null) return chatRoom.Id;
+            return 0;
+            
+        }
+
     }
 }

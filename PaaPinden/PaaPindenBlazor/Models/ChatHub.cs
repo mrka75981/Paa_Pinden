@@ -8,5 +8,10 @@ namespace PaaPindenBlazor.Models
         {
             await Clients.All.SendAsync("ReceiveMessage", user, message);
         }
+
+        public async Task SendImage(string user, string path)
+        {
+            await Clients.All.SendAsync("ReceiveImage", user, path);
+        }
     }
 }
