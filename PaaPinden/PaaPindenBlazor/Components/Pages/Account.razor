@@ -9,13 +9,23 @@
     {
         <FullAccount EditMode="true" />
     }
-    else if (Directive == "login" || Directive == "register" || Directive == "manageinfo")
+    else if (Directive == "login" || Directive == "register")
     {
         <section class="account-card">
             <div class="account-card-heading">
                 <p class="account-eyebrow">På Pinden</p>
                 <h1>@(Directive == "login" ? "Log ind" : "Opret konto")</h1>
                 <p>@(Directive == "login" ? "Godt at se dig igen." : "Opret din konto, og bliv en del af fællesskabet.")</p>
+            </div>
+            <AccountForm Directive="@Directive" />
+        </section>
+    }
+    else if (Directive == "manageinfo")
+    {
+        <section class="account-card">
+            <div class="account-card-heading">
+                <p class="account-eyebrow">På Pinden</p>
+                <h1>@("Ændr adgangskode")</h1>
             </div>
             <AccountForm Directive="@Directive" />
         </section>

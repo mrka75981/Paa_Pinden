@@ -1,6 +1,7 @@
 ﻿@inject IIdentityAPIService _identityAPIService
 @inject AccountService _accountService
 @inject NavigationManager _navigationManager
+@inject SessionService _sessionService
 
 @if (Directive == "login" && LoginFormInput is not null)
 {
@@ -65,11 +66,7 @@ else if (Directive == "manageinfo" && ManageInfoFormInput is not null)
         <DataAnnotationsValidator />
         <ValidationSummary />
 
-        <div class="account-field">
-            <label for="register-email">E-mail</label>
-            <InputText id="register-email" class="form-control" type="email" autocomplete="email" @bind-Value="ManageInfoFormInput.Email" />
-            <ValidationMessage For="() => ManageInfoFormInput.Email" />
-        </div>
+        <InputHidden @bind-Value="ManageInfoFormInput.Email" />
         <div class="account-field">
             <label for="register-password">Ny adgangskode</label>
             <InputText id="register-password" class="form-control" type="password" autocomplete="new-password" @bind-Value="ManageInfoFormInput.NewPassword" />
@@ -139,7 +136,7 @@ else if (Directive == "manageinfo" && ManageInfoFormInput is not null)
         }
         else if (Directive == "manageinfo")
         {
-            ManageInfoFormInput ??= new ManageInfoModel();
+            ManageInfoFormInput ??= new ManageInfoModel() { Email = _sessionService.Email };
         }
     }
 
