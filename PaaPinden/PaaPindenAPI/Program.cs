@@ -36,7 +36,11 @@ namespace PaaPindenAPI
             builder.Services.AddScoped<ICommentRepository, CommentRepository>();
             builder.Services.AddScoped<IKnittingPostRepository, KnittingPostRepository>();
             builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
+<<<<<<< HEAD
             builder.Services.AddScoped<IChatRepository, ChatRepository>();
+=======
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+>>>>>>> 5a38fb7df72afec2befdddda1087f13eb6c62514
 
             builder.Services.AddDbContext<PaaPindenContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("default")));
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

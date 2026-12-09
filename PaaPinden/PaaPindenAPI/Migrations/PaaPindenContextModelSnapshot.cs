@@ -238,6 +238,7 @@ namespace PaaPindenAPI.Migrations
                         });
                 });
 
+<<<<<<< HEAD
             modelBuilder.Entity("Shared.Models.ChatMessage", b =>
                 {
                     b.Property<int>("Id")
@@ -336,6 +337,8 @@ namespace PaaPindenAPI.Migrations
                     b.ToTable("Chat_RoomPictures");
                 });
 
+=======
+>>>>>>> 5a38fb7df72afec2befdddda1087f13eb6c62514
             modelBuilder.Entity("Shared.Models.Comment", b =>
                 {
                     b.Property<int>("Id")
@@ -557,6 +560,7 @@ namespace PaaPindenAPI.Migrations
                         .IsRequired();
                 });
 
+<<<<<<< HEAD
             modelBuilder.Entity("Shared.Models.ChatMessage", b =>
                 {
                     b.HasOne("PaaPindenAPI.Data.User", null)
@@ -622,6 +626,8 @@ namespace PaaPindenAPI.Migrations
                     b.Navigation("ChatRoom");
                 });
 
+=======
+>>>>>>> 5a38fb7df72afec2befdddda1087f13eb6c62514
             modelBuilder.Entity("Shared.Models.Comment", b =>
                 {
                     b.HasOne("Shared.Models.KnittingPost", null)
@@ -684,12 +690,15 @@ namespace PaaPindenAPI.Migrations
 
             modelBuilder.Entity("PaaPindenAPI.Data.User", b =>
                 {
+<<<<<<< HEAD
                     b.Navigation("ChatMessages");
 
                     b.Navigation("ChatPictures");
 
                     b.Navigation("ChatRooms");
 
+=======
+>>>>>>> 5a38fb7df72afec2befdddda1087f13eb6c62514
                     b.Navigation("Comments");
 
                     b.Navigation("KnittingPosts");
@@ -697,6 +706,7 @@ namespace PaaPindenAPI.Migrations
                     b.Navigation("Projects");
                 });
 
+<<<<<<< HEAD
             modelBuilder.Entity("Shared.Models.ChatMessage", b =>
                 {
                     b.Navigation("LinkChatRoomMessage")
@@ -716,6 +726,8 @@ namespace PaaPindenAPI.Migrations
                         .IsRequired();
                 });
 
+=======
+>>>>>>> 5a38fb7df72afec2befdddda1087f13eb6c62514
             modelBuilder.Entity("Shared.Models.Content", b =>
                 {
                     b.Navigation("Pictures");

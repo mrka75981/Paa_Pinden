@@ -31,6 +31,8 @@ namespace PaaPindenBlazor.Services
             _loginModel = loginModel;
             _isBusy = true;
             _errorMessage = null;
+            _successMessage = null;
+            _apiErrors.Clear();
 
             try
             {
@@ -74,12 +76,6 @@ namespace PaaPindenBlazor.Services
             }
         }
 
-        public void Logout()
-        {
-            _sessionService.RemoveUserFromSession();
-            _loginModel = new();
-        }
-
         public async Task HandleRegisterAsync(RegisterModel registerModel)
         {
             _registerModel = registerModel;
@@ -99,10 +95,8 @@ namespace PaaPindenBlazor.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                    _successMessage = "Kontoen blev oprettet! Du sendes videre til login…";
+                    _successMessage = "Kontoen blev oprettet. Du kan nu logge ind.";
                     _registerModel = new();
-
-                    await Task.Delay(1500);
                 }
                 else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
@@ -184,7 +178,7 @@ namespace PaaPindenBlazor.Services
             }
 
             //logout such that you dont have a logged in user with no userId
-            Logout();
+            _sessionService.RemoveUserFromSession();
         }
     }
 }

@@ -1,0 +1,130 @@
+.account-form {
+    display: grid;
+    gap: 1.15rem;
+}
+
+.account-form ::deep .validation-summary-valid {
+    display: none;
+}
+
+.account-form ::deep .validation-summary-errors {
+    padding: 0.85rem 1rem;
+    color: #842d3f;
+    background: #f8e6e5;
+    border: 1px solid #edcaca;
+    border-radius: 0.75rem;
+}
+
+.account-form ::deep .validation-summary-errors ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.account-field {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.account-field label {
+    color: #5d2d41;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.account-field ::deep .form-control {
+    min-height: 2.9rem;
+    padding: 0.7rem 0.85rem;
+    color: #4a3540;
+    background: #fffdfa;
+    border: 1px solid #e6d9d2;
+    border-radius: 0.7rem;
+}
+
+.account-field ::deep .form-control:focus {
+    border-color: #d78d9b;
+    box-shadow: 0 0 0 3px rgba(232, 174, 181, 0.3);
+}
+
+.account-field ::deep .validation-message {
+    color: #a33b4b;
+    font-size: 0.85rem;
+}
+
+.account-actions,
+.account-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.35rem;
+}
+
+.account-submit,
+.account-nav-register {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1.2rem;
+    color: #5d2d41;
+    font-weight: 700;
+    text-decoration: none;
+    background: #e8aeb5;
+    border: 1px solid #e8aeb5;
+    border-radius: 999px;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.account-submit:hover:not(:disabled),
+.account-nav-register:hover {
+    color: #5d2d41;
+    background: #df9da7;
+    transform: translateY(-1px);
+}
+
+.account-submit:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.account-cancel,
+.account-switch a {
+    color: #765d68;
+    font-weight: 600;
+}
+
+.account-switch {
+    margin: 0.25rem 0 0;
+    color: #765d68;
+    font-size: 0.9rem;
+}
+
+.account-alert {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.75rem;
+}
+
+.account-alert-success {
+    color: #355d45;
+    background: #e6f1e7;
+    border: 1px solid #c8dfcc;
+}
+
+.account-alert-success a {
+    display: inline-block;
+    margin-left: 0.3rem;
+    color: #355d45;
+    font-weight: 700;
+}
+
+.account-alert-error {
+    color: #842d3f;
+    background: #f8e6e5;
+    border: 1px solid #edcaca;
+}
+
+.account-alert-error ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+}
