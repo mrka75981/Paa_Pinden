@@ -1,4 +1,7 @@
-﻿<head>
+﻿@inject IPaaPindenAPIService APIService
+@inject IFileModelService fileModelService
+
+<head>
     <link rel="stylesheet" href="customCSS.css">
 </head>
 
@@ -6,17 +9,17 @@
     <section>
         <div>
             <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
-            class="rounded-circle"
-            height="40"
-            alt="Profile Picture"
-            loading="lazy"/>
-            <span>Username</span>
+                 class="rounded-circle"
+                 height="40"
+                 alt="Profile Picture"
+                 loading="lazy" />
+            <span>@postOwner.UserName</span>
         </div>
         <div class="card" style="width: 25rem;">
-            <img class="card-img-top" src="https://www.darngoodyarn.com/cdn/shop/articles/knitting-vocabulary-basics-you-need-to-know-741241.jpg?v=1728918774" alt="Post Image">
+            <img class="card-img-top" src="@postPicPath" alt="Post Image">
             <div class="card-body">
-            <h5 class="card-title">Post Titel</h5>
-            <p class="card-text">Insert beskrivelse her baby oh yeaahahhahahhaha.</p>
+                <h5 class="card-title">@post.Title</h5>
+                <p class="card-text">@post.KnittingPostContent.Text</p>
             </div>
         </div>
     </section>
@@ -24,5 +27,14 @@
 
 
 @code {
+    [Parameter]
+    public KnittingPost post { get; set; } = new KnittingPost();
+    User postOwner = new User();
+    string postPicPath = string.Empty;
 
+    protected override async Task OnParametersSetAsync()
+    {
+        postOwner = await APIService.GetUserAsync(post.UserId);
+        postPicPath = await fileModelService.GetFilePathWithVersionAsync(post.KnittingPostContent.Pictures[0].Path);
+    }
 }

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PaaPindenAPI.Data;
 using PaaPindenAPI.Repositories;
 using Scalar.AspNetCore;
+using Shared.Models;
 using System.Security.Claims;
 
 namespace PaaPindenAPI

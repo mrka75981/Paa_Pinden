@@ -1,5 +1,4 @@
 ﻿@page "/founduser"
-@using PaaPindenAPI.Data
 @using Microsoft.AspNetCore.WebUtilities
 @using System.Text
 @using System.Text.Json
@@ -45,7 +44,7 @@
             {
                 @foreach (var post in posts)
                 {
-                    <PostTemplate />
+                    <PostTemplate post="post"/>
                 }
             }
         </section>

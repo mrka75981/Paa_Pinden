@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using PaaPindenAPI.Data;
+using Shared.Models;
 
 namespace PaaPindenAPI.Repositories
 {

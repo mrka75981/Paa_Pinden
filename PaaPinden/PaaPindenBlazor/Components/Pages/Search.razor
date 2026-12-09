@@ -1,5 +1,4 @@
 ﻿@page "/search/{searchTerm}"
-@using PaaPindenAPI.Data
 @using Shared.Models
 @inject ISearchService SearchService
 @rendermode InteractiveServer
@@ -70,7 +69,7 @@
                     <div class="post-results">
                         @foreach (var post in knittingPosts)
                         {
-                            <PostTemplate/>
+                            <PostTemplate post="post"/>
                         }
                     </div>
                 }
