@@ -191,7 +191,15 @@ namespace PaaPindenBlazor.Services
                 "application/json");
 
             using var response = await httpClient.SendAsync(request);
-            ErrorsDTO? errorsDTO = await response.Content.ReadFromJsonAsync<ErrorsDTO>();
+            ErrorsDTO? errorsDTO;
+            if (response.Content.Headers.ContentLength > 0)
+            {
+                errorsDTO = await response.Content.ReadFromJsonAsync<ErrorsDTO>();
+            }
+            else
+            {
+                errorsDTO = null;
+            }
             return errorsDTO?.Errors;
         }
     }

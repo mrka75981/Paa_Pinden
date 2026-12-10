@@ -13,10 +13,11 @@ namespace PaaPindenBlazor.Services
         private readonly IPaaPindenAPIService _paaPindenAPIService;
         private readonly SessionService _sessionService;
 
-        public AccountService(IHttpContextAccessor httpContextAccessor, IIdentityAPIService identityAPIService, SessionService sessionService)
+        public AccountService(IHttpContextAccessor httpContextAccessor, IIdentityAPIService identityAPIService, IPaaPindenAPIService paaPindenAPIService, SessionService sessionService)
         {
             _httpContextAccessor = httpContextAccessor;
             _identityAPIService = identityAPIService;
+            _paaPindenAPIService = paaPindenAPIService;
             _sessionService = sessionService;
         }
 
