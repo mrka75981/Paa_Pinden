@@ -8,13 +8,14 @@
 @inject SessionService SessionService
 @inject IChatAPIService ChatAPIService
 @inject ChatNavigationState ChatNavigationState
+@inject IPaaPindenAPIService PaaPindenAPIService
 
 @{
     @foreach (Message message in messages)
     {
         <MudXChat ChatPosition="@(_userid == message.UserId ? MudX.ChatBubblePosition.End : MudX.ChatBubblePosition.Start)">
-            <MudAvatar>@message.UserId</MudAvatar>
-            <MudXChatHeader Name="@message.UserId" Time="@($"{message.TimeStamp.ToShortTimeString()} {message.TimeStamp.Date.ToString("dd/MM/yyyy")}")" />
+            <MudAvatar>@(message.UserId == user1.Id ? user1.Email.First() : user2.Email.First())</MudAvatar>
+            <MudXChatHeader Name="@(message.UserId == user1.Id ? user1.Email : user2.Email)" Time="@($"{message.TimeStamp.ToShortTimeString()} {message.TimeStamp.Date.ToString("dd/MM/yyyy")}")" />
             <MudXChatBubble Color="@(_userid == message.UserId ? Color.Primary : Color.Secondary)" Variant="Variant.Filled">
                 @if (message.GetType().Name == "TextMessage")
                 {
@@ -35,7 +36,7 @@
 }
 
 @code {
-#nullable enable
+    #nullable enable
     private ChatRoomResponseDTO content = new ChatRoomResponseDTO();
     private List<ChatMessageDTO> chatmessages = new List<ChatMessageDTO>();
     private List<ChatPictureDTO> chatPictures = new List<ChatPictureDTO>();
@@ -46,6 +47,8 @@
     private string? _userid;
     private List<Message> messages = new();
     private string? recieveruserid;
+    private User user1;
+    private User user2;
 
     protected override async Task OnInitializedAsync()
     {
@@ -66,6 +69,7 @@
         var contentcompare2 = await ChatAPIService.GetChatRoomAsync(recieveruserid, _userid);
 
 
+
         if ((contentcompare.UserId1 == _userid || contentcompare.UserId2 == _userid) && (contentcompare.UserId1 == recieveruserid || contentcompare.UserId2 == recieveruserid))
         {
             content = contentcompare;
@@ -80,6 +84,8 @@
             await ChatAPIService.CreateChatRoomAsync(CreateChatRoom);
             content = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
         }
+        user1 = await PaaPindenAPIService.GetUserAsync(content.UserId1);
+        user2 = await PaaPindenAPIService.GetUserAsync(content.UserId2);
         chatmessages = content.Messages;
         chatPictures = content.Pictures;
         messages = new List<Message>();
