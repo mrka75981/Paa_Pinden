@@ -34,6 +34,6 @@ namespace PaaPindenBlazor.Services
         Task DeleteProjectAsync(int projectid);
         Task<List<User>> GetUsersAsync();
         Task<User> GetUserAsync(string userid);
-
+        Task<List<string>?> UpdateUserAsync(UserDTO userDTO);
     }
 }

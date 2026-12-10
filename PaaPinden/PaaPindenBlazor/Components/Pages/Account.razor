@@ -7,7 +7,13 @@
     }
     else if (Directive == "edit")
     {
-        <FullAccount EditMode="true" />
+        <section class="account-card">
+            <div class="account-card-heading">
+                <p class="account-eyebrow">På Pinden</p>
+                <h1>@("Ændr profil-oplysninger")</h1>
+            </div>
+            <AccountForm Directive="@Directive" />
+        </section>
     }
     else if (Directive == "login" || Directive == "register")
     {
