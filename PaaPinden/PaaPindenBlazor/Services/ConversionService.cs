@@ -26,7 +26,14 @@ namespace PaaPindenBlazor.Services
             if (projectFormDTO.Stitch != null)
                 project.Stitch = projectFormDTO.Stitch.Value;
 
-            if (project.PicturePath.Length < 1)
+            if (project.PicturePath != null)
+            {
+                if (project.PicturePath.Length < 1)
+                {
+                    project.PicturePath = null;
+                }
+            }
+            else
             {
                 project.PicturePath = null;
             }

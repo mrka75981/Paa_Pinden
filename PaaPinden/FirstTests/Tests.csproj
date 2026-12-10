@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\PaaPindenAPI\PaaPindenAPI.csproj" />
     <ProjectReference Include="..\PaaPindenBlazor\PaaPindenBlazor.csproj" />
+    <ProjectReference Include="..\Shared\Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

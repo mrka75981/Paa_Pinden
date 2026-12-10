@@ -20,6 +20,8 @@ namespace PaaPindenBlazor.Services
         private List<string> _apiErrors = new();
         public List<string> ApiErrors { get { return _apiErrors; } }
 
+        private ManageInfoModel? _manageInfoModel;
+
         public IdentityAPIService(IHttpClientFactory httpClientFactory, SessionService sessionService)
         {
             _httpClientFactory = httpClientFactory;
@@ -76,15 +78,6 @@ namespace PaaPindenBlazor.Services
             }
         }
 
-        public void Logout()
-        {
-            _sessionService.RemoveUserFromSession();
-            _loginModel = new();
-            _errorMessage = null;
-            _successMessage = null;
-            _apiErrors.Clear();
-        }
-
         public async Task HandleRegisterAsync(RegisterModel registerModel)
         {
             _registerModel = registerModel;
@@ -119,6 +112,55 @@ namespace PaaPindenBlazor.Services
                 else
                 {
                     _errorMessage = $"Registrering fejlede ({(int)response.StatusCode} {response.ReasonPhrase}).";
+                }
+            }
+            catch (HttpRequestException)
+            {
+                _errorMessage = "Kunne ikke forbinde til API’et.";
+            }
+            finally
+            {
+                _isBusy = false;
+            }
+        }
+
+        public async Task HandleManageInfoAsync(ManageInfoModel manageInfoModel)
+        {
+            _manageInfoModel = manageInfoModel;
+            _isBusy = true;
+            _successMessage = null;
+            _errorMessage = null;
+            _apiErrors.Clear();
+
+            try
+            {
+                using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+                var response = await httpClient.PostAsJsonAsync("manage/info", new
+                {
+                    _manageInfoModel.Email,
+                    _manageInfoModel.NewPassword,
+                    _manageInfoModel.OldPassword
+                });
+
+                if (response.IsSuccessStatusCode)
+                {
+                    _successMessage = "Kontoen blev opdateret! Du sendes videre til login…";
+                    _manageInfoModel = new();
+
+                    await Task.Delay(1500);
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    _errorMessage = "Kontoen kunne ikke opdateres:";
+                    await ReadApiErrors(response);
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    _errorMessage = "API'et har intet /register endpoint (404).";
+                }
+                else
+                {
+                    _errorMessage = $"Opdatering fejlede ({(int)response.StatusCode} {response.ReasonPhrase}).";
                 }
             }
             catch (HttpRequestException)
@@ -185,9 +227,6 @@ namespace PaaPindenBlazor.Services
             {
                 _errorMessage = "Kunne ikke forbinde til API’et.";
             }
-
-            //logout such that you dont have a logged in user with no userId
-            Logout();
         }
     }
 }

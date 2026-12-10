@@ -1,4 +1,5 @@
-﻿using Shared.DTOs;
+﻿using PaaPindenAPI.Data;
+using Shared.DTOs;
 using Shared.Models;
 using System.Text.Json;
 
@@ -177,6 +178,29 @@ namespace PaaPindenBlazor.Services
             using var request = new HttpRequestMessage(HttpMethod.Get, $"api/User");
             using var response = await httpClient.SendAsync(request);
             return await response.Content.ReadFromJsonAsync<List<User>>();
+        }
+
+        public async Task<List<string>?> UpdateUserAsync(UserDTO userDTO)
+        {
+            using var httpClient = _httpClientFactory.CreateClient("PaaPindenClient");
+            var userDTOjson = JsonSerializer.Serialize(userDTO);
+            using var request = new HttpRequestMessage(HttpMethod.Put, $"api/User");
+            request.Content = new StringContent(
+                userDTOjson,
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            using var response = await httpClient.SendAsync(request);
+            ErrorsDTO? errorsDTO;
+            if (response.Content.Headers.ContentLength > 0)
+            {
+                errorsDTO = await response.Content.ReadFromJsonAsync<ErrorsDTO>();
+            }
+            else
+            {
+                errorsDTO = null;
+            }
+            return errorsDTO?.Errors;
         }
     }
 }

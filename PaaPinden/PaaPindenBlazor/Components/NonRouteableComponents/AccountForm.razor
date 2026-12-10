@@ -1,6 +1,9 @@
 ﻿@inject IIdentityAPIService _identityAPIService
+@inject IPaaPindenAPIService _paaPindenAPIService
+@inject IFileModelService _fileModelService
 @inject AccountService _accountService
 @inject NavigationManager _navigationManager
+@inject SessionService _sessionService
 
 @if (Directive == "login" && LoginFormInput is not null)
 {
@@ -9,8 +12,8 @@
         <ValidationSummary />
 
         <div class="account-field">
-            <label for="login-email">E-mail</label>
-            <InputText id="login-email" class="form-control" type="email" autocomplete="email" @bind-Value="LoginFormInput.Email" />
+            <label for="login-email">Brugernavn</label>
+            <InputText id="login-email" class="form-control" @bind-Value="LoginFormInput.Email" />
             <ValidationMessage For="() => LoginFormInput.Email" />
         </div>
         <div class="account-field">
@@ -59,6 +62,67 @@ else if (Directive == "register" && RegisterFormInput is not null)
         <p class="account-switch">Har du allerede en konto? <a href="/account/login">Log ind</a></p>
     </EditForm>
 }
+else if (Directive == "manageinfo" && ManageInfoFormInput is not null)
+{
+    <EditForm class="account-form" Model="ManageInfoFormInput" FormName="ManageInfoForm" OnValidSubmit="Submit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <InputHidden @bind-Value="ManageInfoFormInput.Email" />
+        <div class="account-field">
+            <label for="register-password">Ny adgangskode</label>
+            <InputText id="register-password" class="form-control" type="password" autocomplete="new-password" @bind-Value="ManageInfoFormInput.NewPassword" />
+            <ValidationMessage For="() => ManageInfoFormInput.NewPassword" />
+        </div>
+        <div class="account-field">
+            <label for="register-confirm-password">Nuværende adgangskode</label>
+            <InputText id="register-confirm-password" class="form-control" type="password" autocomplete="new-password" @bind-Value="ManageInfoFormInput.OldPassword" />
+            <ValidationMessage For="() => ManageInfoFormInput.OldPassword" />
+        </div>
+
+        <div class="account-actions">
+            <button class="account-submit" type="submit" disabled="@_identityAPIService.IsBusy">
+                @(_identityAPIService.IsBusy ? "Opdaterer konto..." : "Opdater konto")
+            </button>
+            <a class="account-cancel" href="/">Tilbage</a>
+        </div>
+    </EditForm>
+}
+else if (Directive == "edit" && UserFormInput is not null)
+{
+    <EditForm class="account-form" Model="UserFormInput" enctype="multipart/form-data" FormName="UserForm" OnValidSubmit="Submit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="account-field">
+            <label for="change-username">Brugernavn</label>
+            <InputText id="change-username" class="form-control" @bind-Value="UserFormInput.UserName" />
+            <ValidationMessage For="() => UserFormInput.UserName" />
+        </div>
+        <div class="account-field">
+            <label for="change-email">Email</label>
+            <InputText id="change-email" class="form-control" @bind-Value="UserFormInput.Email" />
+            <ValidationMessage For="() => UserFormInput.Email" />
+        </div>
+        <div class="account-field">
+            <label for="change-phone">TelefonNr</label>
+            <InputText id="change-phone" class="form-control" @bind-Value="UserFormInput.PhoneNumber" />
+            <ValidationMessage For="() => UserFormInput.PhoneNumber" />
+        </div>
+        <InputHidden @bind-Value="UserFormInput.ProfilePictureName" />
+        <div class="account-field">
+            <label for="change-profilepicture">Profilbillede</label>
+            <InputFile id="change-profilepicture" name="UserFormInput.ProfilePicture" />
+            <ValidationMessage For="() => UserFormInput.ProfilePicture" />
+        </div>
+
+        <div class="account-actions">
+            <button class="account-submit" type="submit">Opdater konto</button>
+            <a class="account-cancel" href="/">Tilbage</a>
+        </div>
+    </EditForm>
+}
+
 
 @if (_identityAPIService.SuccessMessage is not null)
 {
@@ -83,6 +147,21 @@ else if (Directive == "register" && RegisterFormInput is not null)
         }
     </div>
 }
+@if (errors is not null && Directive == "edit")
+{
+    <div class="account-alert account-alert-error" role="alert">
+        <strong>@_identityAPIService.ErrorMessage</strong>
+        @if (errors.Count > 0)
+        {
+            <ul>
+                @foreach (var error in errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        }
+    </div>
+}
 
 @code {
     [Parameter]
@@ -94,7 +173,15 @@ else if (Directive == "register" && RegisterFormInput is not null)
     [SupplyParameterFromForm(FormName = "RegisterForm")]
     public RegisterModel? RegisterFormInput { get; set; }
 
-    protected override void OnParametersSet()
+    [SupplyParameterFromForm(FormName = "ManageInfoForm")]
+    public ManageInfoModel? ManageInfoFormInput { get; set; }
+
+    [SupplyParameterFromForm(FormName = "UserForm")]
+    public UserFormDTO? UserFormInput { get; set; }
+
+    private List<string>? errors;
+
+    protected override async Task OnParametersSetAsync()
     {
         if (Directive == "login")
         {
@@ -104,7 +191,18 @@ else if (Directive == "register" && RegisterFormInput is not null)
         {
             RegisterFormInput ??= new RegisterModel();
         }
+        else if (Directive == "manageinfo")
+        {
+            ManageInfoFormInput ??= new ManageInfoModel() { Email = _sessionService.Email };
+        }
+        else if (Directive == "edit")
+        {
+            User user = await _paaPindenAPIService.GetUserAsync(_sessionService.UserId);
+            if (user.ProfilePictureName == string.Empty) { user.ProfilePictureName = null; }
+            UserFormInput ??= new UserFormDTO() { UserName = user.UserName, Email = user.Email, PhoneNumber = user.PhoneNumber, ProfilePictureName = user.ProfilePictureName };
+        }
     }
+
 
     private async Task Submit()
     {
@@ -119,6 +217,40 @@ else if (Directive == "register" && RegisterFormInput is not null)
         else if (Directive == "register" && RegisterFormInput is not null)
         {
             await _accountService.Register(RegisterFormInput);
+        }
+        else if (Directive == "manageinfo" && ManageInfoFormInput is not null)
+        {
+            await _accountService.ManageInfo(ManageInfoFormInput);
+            if (_identityAPIService.ErrorMessage is null)
+            {
+                _navigationManager.NavigateTo("/account/look", forceLoad: true);
+            }
+        }
+        else if (Directive == "edit" && UserFormInput is not null)
+        {
+            if (UserFormInput.ProfilePictureName == string.Empty) { UserFormInput.ProfilePictureName = null; }
+            if (UserFormInput.ProfilePicture != null)
+            {
+                if (UserFormInput.ProfilePictureName != null )
+                {
+                    await _fileModelService.UpdateFileAsync(UserFormInput.ProfilePicture, UserFormInput.ProfilePictureName);
+                }
+                else
+                {
+                    UserFormInput.ProfilePictureName = await _fileModelService.UploadFileAsync(UserFormInput.ProfilePicture);
+                }
+            }
+
+            errors = await _accountService.UpdateUserAsync(new UserDTO() { 
+                UserName = UserFormInput.UserName, 
+                Email = UserFormInput.Email, 
+                PhoneNumber = UserFormInput.PhoneNumber,
+                ProfilePictureName = UserFormInput.ProfilePictureName });
+
+            if (errors == null)
+            {
+                _navigationManager.NavigateTo("/account/login", forceLoad: true);
+            }
         }
     }
 }
