@@ -10,33 +10,32 @@
 @inject ChatNavigationState ChatNavigationState
 
 @{
-
     @foreach (Message message in messages)
     {
         <MudXChat ChatPosition="@(_userid == message.UserId ? MudX.ChatBubblePosition.End : MudX.ChatBubblePosition.Start)">
-                <MudAvatar>@message.UserId</MudAvatar>
-                <MudXChatHeader Name="@message.UserId" Time="@($"{message.TimeStamp.ToShortTimeString()} {message.TimeStamp.Date.ToString("dd/MM/yyyy")}")" />
-                <MudXChatBubble>
-                    @if (message.GetType().Name == "TextMessage")
-                    {
-                        @((message as TextMessage).Text)
-                    }
-                    @if (message.GetType().Name == "PictureMessage")
-                    {
-                        <img src="@((message as PictureMessage).Path))" alt="Chat image" />
-                    }
-                </MudXChatBubble>
-                </MudXChat>
-            }
-            <div>
-                <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
+            <MudAvatar>@message.UserId</MudAvatar>
+            <MudXChatHeader Name="@message.UserId" Time="@($"{message.TimeStamp.ToShortTimeString()} {message.TimeStamp.Date.ToString("dd/MM/yyyy")}")" />
+            <MudXChatBubble Color="@(_userid == message.UserId ? Color.Primary : Color.Secondary)" Variant="Variant.Filled">
+                @if (message.GetType().Name == "TextMessage")
+                {
+                    @((message as TextMessage).Text)
+                }
+                @if (message.GetType().Name == "PictureMessage")
+                {
+                    <img src="@((message as PictureMessage).Path))" alt="Chat image" />
+                }
+            </MudXChatBubble>
+        </MudXChat>
+    }
+    <div>
+        <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
         <button @onclick="SendMessage">Send</button>
         <InputFile OnChange="OnImageSelected" accept="image/*">Vælg fil</InputFile>
     </div>
 }
 
 @code {
-    #nullable enable
+#nullable enable
     private ChatRoomResponseDTO content = new ChatRoomResponseDTO();
     private List<ChatMessageDTO> chatmessages = new List<ChatMessageDTO>();
     private List<ChatPictureDTO> chatPictures = new List<ChatPictureDTO>();
@@ -45,7 +44,7 @@
     private HubConnection? hubConnection;
     private IBrowserFile? _selectedfile;
     private string? _userid;
-    private List<Message> messages = new ();
+    private List<Message> messages = new();
     private string? recieveruserid;
 
     protected override async Task OnInitializedAsync()
