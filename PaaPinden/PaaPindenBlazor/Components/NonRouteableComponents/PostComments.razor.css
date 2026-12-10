@@ -1,8 +1,165 @@
 /* CSS for PostComments component */
-.card-body {
-    border-radius: 0px 0px 15px 15px;
-    overflow: hidden;
+.comments-panel {
+    padding: 0.9rem 1.1rem 1rem;
     background: rgb(250, 246, 241);
     border: 1px solid #eee3dc;
+    border-top: 1px solid #eee3dc;
+    border-radius: 0 0 1rem 1rem;
     box-shadow: 0 0.25rem 0.9rem rgba(74, 53, 64, 0.06);
+}
+
+.comments-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.35rem;
+}
+
+.comments-heading h2 {
+    margin: 0;
+    color: #5d2d41;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.comment-count {
+    display: inline-flex;
+    min-width: 1.45rem;
+    height: 1.45rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.4rem;
+    color: #765d68;
+    background: #f3e5e3;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.more-comments {
+    margin: 0.35rem 0 0;
+    color: #a36377;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.empty-comments {
+    padding: 0.85rem 0;
+    color: #947987;
+    font-size: 0.9rem;
+}
+
+.empty-comments p,
+.login-prompt {
+    margin: 0;
+}
+
+.comments-footer {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #eee3dc;
+}
+
+.composer-label {
+    display: block;
+    margin: 0 0 0.45rem 0.25rem;
+    color: #765d68;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.comment-composer {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.25rem;
+    border: 1px solid #decfc7;
+    border-radius: 999px;
+    background: #fff;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.comment-composer:focus-within {
+    border-color: #c98d9a;
+    box-shadow: 0 0 0 3px rgba(232, 174, 181, 0.28);
+}
+
+::deep .input-comment {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 42px;
+    margin: 0;
+    padding: 0.65rem 1rem;
+    color: #5d2d41;
+    background: transparent;
+    border: 0 !important;
+    border-radius: 999px !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+
+::deep .input-comment:focus {
+    background: transparent;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+::deep .input-comment::placeholder {
+    color: #947987;
+    opacity: 1;
+}
+
+.btn-comment {
+    flex: 0 0 auto;
+    height: 44px;
+    padding: 0.65rem 1.15rem;
+    color: #5d2d41;
+    background: #e8aeb5;
+    border: 0;
+    border-radius: 999px;
+    font-weight: 600;
+    transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-comment:hover:not(:disabled) {
+    background: #dfa0aa;
+    box-shadow: 0 0.25rem 0.65rem rgba(174, 108, 126, 0.18);
+    transform: translateY(-1px);
+}
+
+.btn-comment:focus-visible {
+    outline: 3px solid rgba(232, 174, 181, 0.45);
+    outline-offset: 2px;
+}
+
+.btn-comment:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.login-prompt {
+    color: #947987;
+    font-size: 0.88rem;
+}
+
+@media (max-width: 400px) {
+    .comments-panel {
+        padding-right: 0.75rem;
+        padding-left: 0.75rem;
+    }
+
+    .comment-composer {
+        gap: 0.25rem;
+    }
+
+    .btn-comment {
+        padding-right: 0.85rem;
+        padding-left: 0.85rem;
+    }
 }

@@ -1,50 +1,62 @@
+.post-layout {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    padding: 0 1rem;
+}
+
+.post-thread {
+    width: min(25rem, 100%);
+    min-width: 0;
+}
+
+.post-author {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0 0 0.65rem 0.25rem;
+    color: #5d2d41;
+    font-weight: 600;
+}
+
+.post-author-avatar {
+    flex: 0 0 auto;
+    object-fit: cover;
+    border: 2px solid #f3d9d4;
+    border-radius: 50%;
+}
+
 .post-card {
-    height: 100%;
     overflow: hidden;
     background: rgb(250, 246, 241);
     border: 1px solid #eee3dc;
-    border-radius: 1rem 1rem 0px 0px;
-    box-shadow: 0 0.25rem 0.9rem rgba(74, 53, 64, 0.06);
+    border-bottom: 0;
+    border-radius: 1rem 1rem 0 0;
 }
 
 .post-card-image {
-    display: flex;
-    min-height: 8rem;
-    align-items: center;
-    justify-content: center;
-    color: #b66f83;
-    font-size: 2rem;
-    background: linear-gradient(135deg, #f3d9d4, #ead7e0);
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
 }
 
 .post-card-body {
-    padding: 1.25rem;
+    padding: 1rem 1.1rem 1.1rem;
 }
 
-.post-card-eyebrow {
-    margin: 0 0 0.35rem;
-    color: #947987;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.post-card-body h3 {
-    margin: 0 0 0.6rem;
+.post-card-body h2 {
+    margin: 0 0 0.5rem;
     color: #5d2d41;
     font-size: 1.15rem;
     font-weight: 700;
     overflow-wrap: anywhere;
 }
 
-.post-card-body > p:last-child {
-    display: -webkit-box;
+.post-card-body p {
     margin: 0;
-    overflow: hidden;
     color: #765d68;
     line-height: 1.5;
     overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
+    white-space: pre-wrap;
 }

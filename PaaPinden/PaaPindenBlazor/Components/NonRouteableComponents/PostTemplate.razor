@@ -5,24 +5,25 @@
     <link rel="stylesheet" href="customCSS.css">
 </head>
 
-<main class="d-flex justify-content-center" style="margin-bottom: 25px;">
-    <section>
-        <div>
+<main class="post-layout">
+    <section class="post-thread">
+        <div class="post-author">
             <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
-                 class="rounded-circle"
+                 class="post-author-avatar"
                  height="40"
-                 alt="Profile Picture"
+                 width="40"
+                 alt="Profilbillede"
                  loading="lazy" />
             <span>@postOwner.UserName</span>
         </div>
-        <div class="card" style="width: 25rem;">
-            <img class="card-img-top" src="@postPicPath" alt="Post Image">
-            <div class="card-body">
-                <h5 class="card-title">@post.Title</h5>
-                <p class="card-text">@post.KnittingPostContent.Text</p>
+        <article class="post-card">
+            <img class="post-card-image" src="@postPicPath" alt="Billede af opslaget">
+            <div class="post-card-body">
+                <h2>@post.Title</h2>
+                <p>@post.KnittingPostContent.Text</p>
             </div>
-        </div>
-        <PostComments comments="post.Comments"/>
+        </article>
+        <PostComments CommentPost="post" />
     </section>
 </main>
 
