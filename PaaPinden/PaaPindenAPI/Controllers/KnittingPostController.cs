@@ -21,15 +21,11 @@ namespace PaaPindenAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateKnittingPost(KnittingPostDTO knittingPostDTO)
         {
-            if (knittingPostDTO == null)
-            {   
-                return BadRequest();
-            }
             KnittingPost knittingPost = new KnittingPost()
             {
                 UserId = knittingPostDTO.UserId,
                 KnittingPostContent = knittingPostDTO.KnittingPostContent,
-                TimeStamp = knittingPostDTO.TimeStamp,
+                TimeStamp = DateTime.UtcNow,
                 Title = knittingPostDTO.Title,
                 Comments = null,
                 Id = 0
@@ -42,10 +38,6 @@ namespace PaaPindenAPI.Controllers
         public async Task<IActionResult> GetKnittingPostAsync(int id)
         {
             var knittingPost = await _knittingPostRepository.GetKnittingPostAsync(id);
-            if (knittingPost == null)
-            {
-                return BadRequest();
-            }
             return Ok(knittingPost);
         }
 
@@ -53,17 +45,12 @@ namespace PaaPindenAPI.Controllers
         public async Task<IActionResult> GetAllKnittingPostAsync()
         {
             var knittingPosts = await _knittingPostRepository.GetAllKnittingPostAsync();
-            if (knittingPosts == null)
-                return BadRequest();
             return Ok(knittingPosts);
         }
 
         [HttpPut]
         public async Task<IActionResult> UpdateKnittingPostAsync(KnittingPostDTO knittingPostDTO)
         {
-            if (knittingPostDTO == null || knittingPostDTO.Id <= 0)
-                return BadRequest();
-   
             KnittingPost knittingPost = new KnittingPost
             {
                 Id = knittingPostDTO.Id,
@@ -78,11 +65,6 @@ namespace PaaPindenAPI.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteKnittingPostAsync(int id)
         {
-            if (id <= 0)
-                return BadRequest();
-            if (await _knittingPostRepository.GetKnittingPostAsync(id) == null)
-                return NotFound();
-
             await _knittingPostRepository.DeleteKnittingPostAsync(id);
             return Ok();
         }
