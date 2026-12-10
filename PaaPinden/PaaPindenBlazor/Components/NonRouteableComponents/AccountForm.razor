@@ -147,7 +147,7 @@ else if (Directive == "edit" && UserFormInput is not null)
         }
     </div>
 }
-@if (errors is not null)
+@if (errors is not null && Directive == "edit")
 {
     <div class="account-alert account-alert-error" role="alert">
         <strong>@_identityAPIService.ErrorMessage</strong>
