@@ -16,7 +16,7 @@
             <span>@postOwner.UserName</span>
         </div>
         <div class="card" style="width: 25rem;">
-            <img class="card-img-top" src="@postPicPath" alt="Post Image">
+            <img class="card-img-top" src="@postPicPath">
             <div class="card-body">
                 <h5 class="card-title">@post.Title</h5>
                 <p class="card-text">@post.KnittingPostContent.Text</p>
@@ -35,6 +35,9 @@
     protected override async Task OnParametersSetAsync()
     {
         postOwner = await APIService.GetUserAsync(post.UserId);
-        postPicPath = await fileModelService.GetFilePathWithVersionAsync(post.KnittingPostContent.Pictures[0].Path);
+        if (post.KnittingPostContent.Pictures.Count != 0)
+        {
+            postPicPath = await fileModelService.GetFilePathWithVersionAsync(post.KnittingPostContent.Pictures[0].Path);
+        }
     }
 }

@@ -26,15 +26,18 @@ namespace PaaPindenAPI.Repositories
             await _paaPindenContext.SaveChangesAsync();
         }
 
-        public async Task DeleteKnittingPostAsync(int id)
+        public async Task DeleteKnittingPostAsync(int id, string userId)
         {
             var knittingPost = await _paaPindenContext.KnittingPosts.FindAsync(id);
 
             if (knittingPost == null)
                 throw new KeyNotFoundException();
-            
-                _paaPindenContext.KnittingPosts.Remove(knittingPost);
-                await _paaPindenContext.SaveChangesAsync();
+
+            if (userId != knittingPost.UserId)
+                throw new UnauthorizedAccessException();
+
+            _paaPindenContext.KnittingPosts.Remove(knittingPost);
+            await _paaPindenContext.SaveChangesAsync();
         }
 
         public async Task<List<KnittingPost>> GetAllKnittingPostAsync()
