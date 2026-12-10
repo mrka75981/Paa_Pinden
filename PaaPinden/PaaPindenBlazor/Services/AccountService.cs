@@ -81,7 +81,7 @@ namespace PaaPindenBlazor.Services
         {
             userDTO.UserId = _sessionService.UserId;
             List<string>? errors = await _paaPindenAPIService.UpdateUserAsync(userDTO);
-            if (errors != null)
+            if (errors == null)
             {
                 await Logout();
             }

@@ -44,6 +44,8 @@ namespace PaaPindenAPI.Controllers
         {
             try
             {
+                //throw new InvalidCastException("cast", new InvalidDataException("data") );
+
                 string? userId = _userManager.GetUserId(User);
                 if (userDTO.UserId != userId)
                 {
@@ -55,11 +57,17 @@ namespace PaaPindenAPI.Controllers
             catch (Exception e)
             {
                 List<string> errors = new List<string>();
-                while (e.InnerException != null)
+                errors.Add(e.Message);
+                do
                 {
-                    errors.Add(e.Message);
-                    e = e.InnerException;
+                    if (e.InnerException != null)
+                    {
+                        e = e.InnerException;
+                        errors.Add(e.Message);
+                    }
                 }
+                while (e.InnerException != null);
+
                 return BadRequest(new ErrorsDTO() { Errors = errors });
             }
 
