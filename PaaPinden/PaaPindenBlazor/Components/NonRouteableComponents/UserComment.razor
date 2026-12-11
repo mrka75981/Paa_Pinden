@@ -1,0 +1,48 @@
+﻿@inject IPaaPindenAPIService APIService
+@inject IFileModelService fileModelService
+
+<article class="comment-card">
+    <header class="comment-header">
+        @if (commentOwner.ProfilePictureName != string.Empty)
+        {
+            <img src="@commentOwnerPic"
+                 class="comment-avatar"
+                 height="36"
+                 width="36"
+                 alt="Profilbillede"
+                 loading="lazy" />
+        }
+        else
+        {
+            <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
+                 class="comment-avatar"
+                 height="36"
+                 width="36"
+                 alt="Profilbillede"
+                 loading="lazy" />
+        }
+        <div class="comment-author-details">
+            <span class="comment-author">@commentOwner.UserName</span>
+            <time class="comment-timestamp" datetime="@comment.TimeStamp.ToString("O")">
+                @comment.TimeStamp.ToString("dd.MM.yyyy 'kl.' HH:mm")
+            </time>
+        </div>
+    </header>
+    <p class="comment-text">@comment.Text</p>
+</article>
+
+@code {
+    [Parameter]
+    public Comment comment { get; set; }
+    User commentOwner = new User();
+    string commentOwnerPic = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        commentOwner = await APIService.GetUserAsync(comment.UserId);
+        if (commentOwner.ProfilePictureName != null)
+            commentOwnerPic = await fileModelService.GetFilePathWithVersionAsync(commentOwner.ProfilePictureName);
+        else
+            commentOwnerPic = "https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t";
+    }
+}

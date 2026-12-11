@@ -1,0 +1,101 @@
+﻿@inject SessionService sessionService
+@inject IPaaPindenAPIService APIService
+@rendermode InteractiveServer
+
+<section class="comments-panel" aria-label="Kommentarer">
+    <header class="comments-heading">
+        <h2>Kommentarer</h2>
+        <span class="comment-count">@comments.Count</span>
+    </header>
+
+    @if (comments.Count > 0)
+    {
+        <div class="comments-list">
+            @foreach (Comment comment in comments.Take(2))
+            {
+                <UserComment comment="comment" />
+            }
+        </div>
+        @if (extraCommentCount > 0)
+        {
+            <p class="more-comments">@extraCommentCount kommentarer mere</p>
+        }
+    }
+    else
+    {
+        <div class="empty-comments">
+            <p>Ingen kommentarer endnu. Vær den første til at kommentere!</p>
+        </div>
+    }
+
+    <footer class="comments-footer">
+        @if (isLoggedIn)
+        {
+            <label class="composer-label" for="new-comment">Skriv en kommentar</label>
+            <div class="comment-composer">
+                <InputText id="new-comment"
+                           class="input-comment"
+                           @bind-Value="newCommentString"
+                           @bind:event="oninput"
+                           placeholder="Del dine tanker..."
+                           aria-label="Kommentar" />
+                <button type="button"
+                        class="btn btn-comment"
+                        @onclick="CommentBtn"
+                        disabled="@string.IsNullOrWhiteSpace(newCommentString)">
+                    Kommenter
+                </button>
+            </div>
+        }
+        else
+        {
+            <p class="login-prompt">Log ind for at skrive en kommentar.</p>
+        }
+    </footer>
+</section>
+
+
+
+@code {
+    [Parameter]
+    public KnittingPost CommentPost { get; set; } = new KnittingPost();
+    List<Comment> comments = new List<Comment>();
+    int extraCommentCount = 0;
+    bool isLoggedIn = false;
+
+    string newCommentString = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await UpdateComments();
+    }
+
+    async Task CommentBtn()
+    {
+        if (string.IsNullOrWhiteSpace(newCommentString))
+        {
+            return;
+        }
+
+        CommentDTO newComment = new CommentDTO()
+        {
+            Text = newCommentString,
+            UserId = sessionService.UserId,
+            CommentKnittingPostId = CommentPost.Id,
+            TimeStamp = DateTime.Now
+        };
+        
+        newCommentString = string.Empty;
+        
+        await APIService.CreateCommentAsync(newComment);
+        await UpdateComments();
+    }
+
+    async Task UpdateComments()
+    {
+        CommentPost = await APIService.GetKnittingPostAsync(CommentPost.Id);
+        comments = CommentPost.Comments.OrderByDescending(c => c.TimeStamp).ToList();
+        extraCommentCount = comments.Count - 2;
+        isLoggedIn = sessionService.IsLoggedIn;
+    }
+}

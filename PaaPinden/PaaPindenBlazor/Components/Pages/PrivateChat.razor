@@ -1,4 +1,4 @@
-﻿@page "/chat/{recieveruserid}"
+﻿@page "/chat"
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.SignalR.Client
 @using MudX
@@ -7,17 +7,31 @@
 @inject IFileModelService FileModelService
 @inject SessionService SessionService
 @inject IChatAPIService ChatAPIService
+@inject ChatNavigationState ChatNavigationState
+@inject IPaaPindenAPIService PaaPindenAPIService
 
 @{
-    ChatBubblePosition position = MudX.ChatBubblePosition.End;
     @foreach (Message message in messages)
     {
-        position = _userid == message.UserId ? MudX.ChatBubblePosition.End : MudX.ChatBubblePosition.Start;
-
-        <MudXChat ChatPosition="@position">
-            <MudAvatar>@message.UserId</MudAvatar>
-            <MudXChatHeader Name="@message.UserId" Time="@($"{message.TimeStamp.ToShortTimeString()} {message.TimeStamp.Date.ToString("dd/MM/yyyy")}")" />
-            <MudXChatBubble>
+        <MudXChat ChatPosition="@(_userid == message.UserId ? MudX.ChatBubblePosition.End : MudX.ChatBubblePosition.Start)">
+            @if (message.UserId == user1.Id && user1Pfp != string.Empty)
+            {
+                <MudAvatar>
+                    <MudImage Src="@user1Pfp"></MudImage>
+                </MudAvatar>
+            }
+            else if (message.UserId == user2.Id && user2Pfp != string.Empty)
+            {
+                <MudAvatar>
+                    <MudImage Src="@user2Pfp"></MudImage>
+                </MudAvatar>
+            }
+            else
+            {
+                <MudAvatar>@(message.UserId == user1.Id ? user1.UserName.First() : user2.UserName.First())</MudAvatar>
+            }
+            <MudXChatHeader Name="@(message.UserId == user1.Id ? user1.Email : user2.Email)" Time="@($"{message.TimeStamp.ToShortTimeString()} {message.TimeStamp.Date.ToString("dd/MM/yyyy")}")" />
+            <MudXChatBubble Color="@(_userid == message.UserId ? Color.Primary : Color.Secondary)" Variant="Variant.Filled">
                 @if (message.GetType().Name == "TextMessage")
                 {
                     @((message as TextMessage).Text)
@@ -25,20 +39,19 @@
                 @if (message.GetType().Name == "PictureMessage")
                 {
                     <img src="@((message as PictureMessage).Path))" alt="Chat image" />
-                
                 }
             </MudXChatBubble>
         </MudXChat>
     }
+    <div>
+        <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
+        <button @onclick="SendMessage">Send</button>
+        <InputFile OnChange="OnImageSelected" accept="image/*">Vælg fil</InputFile>
+    </div>
 }
-<div>
-    <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
-    <button @onclick="SendMessage">Send</button>
-    <InputFile OnChange="OnImageSelected" accept="image/*">Vælg fil</InputFile>
-</div>
 
 @code {
-    #nullable enable
+#nullable enable
     private ChatRoomResponseDTO content = new ChatRoomResponseDTO();
     private List<ChatMessageDTO> chatmessages = new List<ChatMessageDTO>();
     private List<ChatPictureDTO> chatPictures = new List<ChatPictureDTO>();
@@ -47,12 +60,21 @@
     private HubConnection? hubConnection;
     private IBrowserFile? _selectedfile;
     private string? _userid;
-    private List<Message>? messages = new ();
-    [Parameter]
-    public string? recieveruserid { get; set; }
+    private List<Message> messages = new();
+    private string? recieveruserid;
+    private User user1;
+    private string user1Pfp;
+    private User user2;
+    private string user2Pfp;
 
     protected override async Task OnInitializedAsync()
     {
+
+        recieveruserid = ChatNavigationState.TakeReceiverUserId();
+        if (string.IsNullOrWhiteSpace(recieveruserid))
+        {
+            return;
+        }
 
         _userid = SessionService.UserId;
         ChatRoomDTO CreateChatRoom = new ChatRoomDTO
@@ -63,6 +85,7 @@
 
         var contentcompare = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
         var contentcompare2 = await ChatAPIService.GetChatRoomAsync(recieveruserid, _userid);
+
 
 
         if ((contentcompare.UserId1 == _userid || contentcompare.UserId2 == _userid) && (contentcompare.UserId1 == recieveruserid || contentcompare.UserId2 == recieveruserid))
@@ -79,6 +102,8 @@
             await ChatAPIService.CreateChatRoomAsync(CreateChatRoom);
             content = await ChatAPIService.GetChatRoomAsync(_userid, recieveruserid);
         }
+        user1 = await PaaPindenAPIService.GetUserAsync(content.UserId1);
+        user2 = await PaaPindenAPIService.GetUserAsync(content.UserId2);
         chatmessages = content.Messages;
         chatPictures = content.Pictures;
         messages = new List<Message>();
@@ -109,10 +134,11 @@
         Message max;
         for (int i = 0; i < messages.Count; i++)
         {
-            max = toBeSortedMessages.Where(m => m.TimeStamp.Second == toBeSortedMessages.Max(m => m.TimeStamp.Second)).First();
+            max = toBeSortedMessages.Where(m => m.TimeStamp == toBeSortedMessages.Max(m => m.TimeStamp)).First();
             sortedMessages.Add(max);
             toBeSortedMessages.Remove(max);
         }
+        sortedMessages.Reverse();
         messages = sortedMessages;
         hubConnection = new HubConnectionBuilder()
             .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
@@ -131,6 +157,9 @@
         });
         // Start connection
         await hubConnection.StartAsync();
+
+        user1Pfp = await FileModelService.GetFilePathWithVersionAsync(user1.ProfilePictureName);
+        user2Pfp = await FileModelService.GetFilePathWithVersionAsync(user2.ProfilePictureName);
     }
     private async Task SendMessage()
     {

@@ -10,7 +10,19 @@
     @if (Compact)
     {
         <a class="account-header-link" href="/account/look" aria-label="Min konto: @_sessionService.Email">
-            <span class="account-header-icon bi bi-person-fill" aria-hidden="true"></span>
+            @if (userPfp != string.Empty)
+            {
+                <img src="@userPfp"
+                     class="post-author-avatar"
+                     height="50"
+                     width="50"
+                     alt="Profilbillede"
+                     loading="lazy" />
+            }
+            else
+            {
+                <span class="account-header-icon bi bi-person-fill" aria-hidden="true"></span>
+            }
             <span class="account-header-name">@_sessionService.Email</span>
         </a>
     }
@@ -60,9 +72,24 @@
             {
                 <div class="account-user justify-content-between">
                     <div>
-                        <span class="account-user-icon bi bi-person-circle" aria-hidden="true">
-                            <img src="@_profile.ProfilePicturePath" class="card-img-bottom" />
-                        </span>
+                        @if (userPfp != string.Empty)
+                        {
+                            <img src="@userPfp"
+                                 class="post-author-avatar"
+                                 alt="Profilbillede"
+                                 height="75"
+                                 width="75"
+                                 loading="lazy" />
+                        }
+                        else
+                        {
+                            <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
+                                 class="post-author-avatar"
+                                 alt="Profilbillede"
+                                 height="75"
+                                 width="75"
+                                 loading="lazy" />
+                        }
                         <div class="account-user-details">
                             <span class="account-user-label">@_profile.UserName</span>
                             <strong>@_profile.Email</strong>
@@ -72,12 +99,14 @@
                             }
                         </div>
                     </div>
-                    <a class="profile-edit-button" href="/account/edit" aria-label="Rediger profil" title="Rediger profil">
-                        <span class="bi bi-pencil-fill" aria-hidden="true"></span>
-                    </a>
-                    <a class="profile-edit-button" href="/account/manageinfo" aria-label="Rediger konto-oplysninger" title="Rediger konto oplysninger">
-                        <span class="bi bi-gear-fill" aria-hidden="true"></span>
-                    </a>
+                    <div>
+                        <a class="profile-edit-button" href="/account/edit" aria-label="Rediger profil" title="Rediger profil">
+                            <span class="bi bi-pencil-fill" aria-hidden="true"></span>
+                        </a>
+                        <a class="profile-edit-button" href="/account/manageinfo" aria-label="Rediger konto-oplysninger" title="Rediger konto oplysninger">
+                            <span class="bi bi-gear-fill" aria-hidden="true"></span>
+                        </a>
+                    </div>
                 </div>
                 @if (!string.IsNullOrWhiteSpace(_profile.Bio))
                 {
@@ -122,6 +151,7 @@ else
     private ProfileEditor _originalProfile = new();
     private bool _isEditingProfile;
     private string? _profileNotice;
+    private string userPfp;
 
     [Parameter]
     public bool Compact { get; set; }
@@ -138,6 +168,14 @@ else
         if (_sessionService.UserId != null)
         {
             user = await _paaPindenAPIService.GetUserAsync(_sessionService.UserId);
+            if (user.ProfilePictureName != null)
+            {
+                userPfp = await _fileModelService.GetFilePathWithVersionAsync(user.ProfilePictureName);
+            }
+            else
+            {
+                userPfp = "https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t";
+            }
         }
         else
         {
@@ -156,11 +194,13 @@ else
                 profilePicturePath = null;
             }
 
-            _profile = new ProfileEditor { 
-                UserName = user.UserName, 
-                Email = user.Email, 
-                PhoneNumber = user.PhoneNumber, 
-                ProfilePicturePath = profilePicturePath};
+            _profile = new ProfileEditor
+            {
+                UserName = user.UserName,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                ProfilePicturePath = profilePicturePath
+            };
         }
         
         _originalProfile = CopyProfile(_profile);
