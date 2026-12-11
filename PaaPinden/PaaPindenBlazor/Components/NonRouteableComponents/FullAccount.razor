@@ -72,9 +72,9 @@
             {
                 <div class="account-user justify-content-between">
                     <div>
-                        @if (_profile.ProfilePicturePath != string.Empty)
+                        @if (userPfp != string.Empty)
                         {
-                            <img src="@_profile.ProfilePicturePath"
+                            <img src="@userPfp"
                                  class="post-author-avatar"
                                  alt="Profilbillede"
                                  height="75"
@@ -168,7 +168,14 @@ else
         if (_sessionService.UserId != null)
         {
             user = await _paaPindenAPIService.GetUserAsync(_sessionService.UserId);
-            userPfp = await _fileModelService.GetFilePathWithVersionAsync(user.ProfilePictureName);
+            if (user.ProfilePictureName != null)
+            {
+                userPfp = await _fileModelService.GetFilePathWithVersionAsync(user.ProfilePictureName);
+            }
+            else
+            {
+                userPfp = "https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t";
+            }
         }
         else
         {
