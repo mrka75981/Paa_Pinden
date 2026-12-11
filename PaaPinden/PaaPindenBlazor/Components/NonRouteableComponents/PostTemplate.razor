@@ -14,7 +14,7 @@
                  width="40"
                  alt="Profilbillede"
                  loading="lazy" />
-            <span>@postOwner.UserName</span>
+            <p>@(postOwner?.UserName)</p>
         </div>
         <article class="post-card">
             <img class="post-card-image" src="@postPicPath" alt="Billede af opslaget">
@@ -31,12 +31,15 @@
 @code {
     [Parameter]
     public KnittingPost post { get; set; } = new KnittingPost();
-    User postOwner = new User();
+    User? postOwner;
     string postPicPath = string.Empty;
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task OnInitializedAsync()
     {
         postOwner = await APIService.GetUserAsync(post.UserId);
-        postPicPath = await fileModelService.GetFilePathWithVersionAsync(post.KnittingPostContent.Pictures[0].Path);
+        if (post.KnittingPostContent.Pictures.Count != 0)
+        {
+            postPicPath = await fileModelService.GetFilePathWithVersionAsync(post.KnittingPostContent.Pictures[0].Path);
+        }
     }
 }

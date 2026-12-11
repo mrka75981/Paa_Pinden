@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PaaPindenAPI.Data;
+using PaaPindenAPI.Middleware;
 using PaaPindenAPI.Repositories;
 using Scalar.AspNetCore;
 using Shared.Models;
@@ -34,6 +35,10 @@ namespace PaaPindenAPI
             builder.Services.AddAuthentication().AddBearerToken(IdentityConstants.BearerScheme);
             builder.Services.AddAuthorization();
 
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Services.AddProblemDetails();
+
+
             builder.Services.AddScoped<ICommentRepository, CommentRepository>();
             builder.Services.AddScoped<IKnittingPostRepository, KnittingPostRepository>();
             builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
@@ -45,6 +50,8 @@ namespace PaaPindenAPI
             builder.Services.AddOpenApi();
 
             var app = builder.Build();
+            //To Use the custom Exceptions
+            app.UseExceptionHandler();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

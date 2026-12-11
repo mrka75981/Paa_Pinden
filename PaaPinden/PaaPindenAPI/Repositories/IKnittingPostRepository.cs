@@ -10,7 +10,7 @@ namespace PaaPindenAPI.Repositories
 
         public Task<List<KnittingPost>> GetAllKnittingPostAsync();
 
-        public Task DeleteKnittingPostAsync(int id);
+        public Task DeleteKnittingPostAsync(int id, string userId);
         
         public Task UpdateKnittingPostAsync(KnittingPost knittingPost);
     }
