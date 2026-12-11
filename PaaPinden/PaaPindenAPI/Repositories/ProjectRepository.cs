@@ -14,40 +14,75 @@ namespace PaaPindenAPI.Repositories
         }
         public async Task CreateProjectAsync(Project project)
         {
+            if (project.Title == string.Empty || project.Needle == string.Empty || project.Recipe == string.Empty ||
+                project.Round == 0 || project.Stitch == 0 || project.Title == string.Empty || project.UserId == string.Empty || project.YarnType == string.Empty)
+                throw new ArgumentException();
+
             await _paaPindenContext.Projects.AddAsync(project);
             await _paaPindenContext.SaveChangesAsync();
         }
 
-        public async Task DeleteProjectAsync(int id)
+        public async Task DeleteProjectAsync(int id, string userId)
         {
+            if (id <= 0)
+                throw new ArgumentException();
+
             var project = await _paaPindenContext.Projects.FindAsync(id);
-            if (project != null)
-            {
-                _paaPindenContext.Projects.Remove(project);
-                await _paaPindenContext.SaveChangesAsync();
-            }
+
+            if (project == null)
+                throw new KeyNotFoundException();
+
+            if (project.UserId != userId)
+                throw new UnauthorizedAccessException();
+
+            _paaPindenContext.Projects.Remove(project);
+            await _paaPindenContext.SaveChangesAsync();
+
         }
 
-        public async Task<Project> GetProjectAsync(int id)
+        public async Task<Project> GetProjectAsync(int id, string UserId)
         {
+
+            if (id <= 0)
+                throw new ArgumentException();
+
             var project = await _paaPindenContext.Projects.FindAsync(id);
-            if (project == null) return null;
+            
+            if (project == null) 
+                throw new KeyNotFoundException();
+
+            if (project.UserId != UserId)
+                throw new UnauthorizedAccessException();
+
             return project;
         }
 
-        public async Task<List<Project>> GetUserProjectsAsync(string userId)
+        public async Task<List<Project>> GetUserProjectsAsync(string userId, string loggedUserId)
         {
+            if (userId == null)
+                throw new ArgumentException();
+
+            if (loggedUserId == null)
+                throw new UnauthorizedAccessException(); 
+
             var projects = await _paaPindenContext.Projects.Where(c => c.UserId == userId).ToListAsync();
-            if (projects != null)
-            {
+
+            if (projects == null)
+                throw new KeyNotFoundException();
+
+            if (projects.All(c => c.UserId == loggedUserId))
                 return projects;
-            }
-            return null;
+
+            throw new UnauthorizedAccessException();
         }
 
-        public async Task UpdateProjectAsync(Project project)
+        public async Task UpdateProjectAsync(Project project, string userId)
         {
-            var changeProject = await GetProjectAsync(project.Id);
+            if (project.Title == string.Empty || project.Needle == string.Empty || project.Recipe == string.Empty ||
+            project.Round == 0 || project.Stitch == 0 || project.Title == string.Empty || project.UserId == string.Empty || project.YarnType == string.Empty)
+                throw new ArgumentException();
+
+            var changeProject = await GetProjectAsync(project.Id, userId);
 
             changeProject.Needle = project.Needle;
             changeProject.Note = project.Note;
