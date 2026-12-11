@@ -116,10 +116,11 @@
         Message max;
         for (int i = 0; i < messages.Count; i++)
         {
-            max = toBeSortedMessages.Where(m => m.TimeStamp.Second == toBeSortedMessages.Max(m => m.TimeStamp.Second)).First();
+            max = toBeSortedMessages.Where(m => m.TimeStamp == toBeSortedMessages.Max(m => m.TimeStamp)).First();
             sortedMessages.Add(max);
             toBeSortedMessages.Remove(max);
         }
+        sortedMessages.Reverse();
         messages = sortedMessages;
         hubConnection = new HubConnectionBuilder()
             .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
