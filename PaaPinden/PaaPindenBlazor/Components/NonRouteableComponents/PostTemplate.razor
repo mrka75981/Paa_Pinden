@@ -13,10 +13,10 @@
                  height="40"
                  alt="Profile Picture"
                  loading="lazy" />
-            <span>@postOwner.UserName</span>
+            <p>@(postOwner?.UserName)</p>
         </div>
         <div class="card" style="width: 25rem;">
-            <img class="card-img-top" src="@postPicPath">
+            <img class="card-img-top" src="@postPicPath" alt="@post.KnittingPostContent.Pictures[0].Path">
             <div class="card-body">
                 <h5 class="card-title">@post.Title</h5>
                 <p class="card-text">@post.KnittingPostContent.Text</p>
@@ -29,10 +29,10 @@
 @code {
     [Parameter]
     public KnittingPost post { get; set; } = new KnittingPost();
-    User postOwner = new User();
+    User? postOwner;
     string postPicPath = string.Empty;
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task OnInitializedAsync()
     {
         postOwner = await APIService.GetUserAsync(post.UserId);
         if (post.KnittingPostContent.Pictures.Count != 0)
