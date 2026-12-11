@@ -8,13 +8,25 @@
 <main class="post-layout">
     <section class="post-thread">
         <div class="post-author">
-            <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
-                 class="post-author-avatar"
-                 height="40"
-                 width="40"
-                 alt="Profilbillede"
-                 loading="lazy" />
-            <p>@(postOwner?.UserName)</p>
+            @if (postOwnerPic != string.Empty)
+            {
+                <img src="@postOwnerPic"
+                     class="post-author-avatar"
+                     height="40"
+                     width="40"
+                     alt="Profilbillede"
+                     loading="lazy" />
+            }
+            else
+            {
+                <img src="https://i.pinimg.com/236x/13/74/20/137420f5b9c39bc911e472f5d20f053e.jpg?nii=t"
+                     class="post-author-avatar"
+                     height="40"
+                     width="40"
+                     alt="Profilbillede"
+                     loading="lazy" />
+            }
+          <span>@(postOwner?.UserName)</span>
         </div>
         <article class="post-card">
             <img class="post-card-image" src="@postPicPath" alt="Billede af opslaget">
@@ -31,12 +43,16 @@
 @code {
     [Parameter]
     public KnittingPost post { get; set; } = new KnittingPost();
+    string postOwnerPic = string.Empty;
     User? postOwner;
     string postPicPath = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         postOwner = await APIService.GetUserAsync(post.UserId);
+       
+        if (postOwner.ProfilePictureName != null)
+            postOwnerPic = await fileModelService.GetFilePathWithVersionAsync(postOwner.ProfilePictureName);
         if (post.KnittingPostContent.Pictures.Count != 0)
         {
             postPicPath = await fileModelService.GetFilePathWithVersionAsync(post.KnittingPostContent.Pictures[0].Path);
