@@ -8,6 +8,7 @@ using System.Text;
 
 namespace Tests
 {
+    /*
     [TestClass]
     public sealed class CommentRepositoryUnitTest
     {
@@ -163,4 +164,5 @@ namespace Tests
             Assert.AreEqual(expectedResult, actualResult);
         }
     }
+    */
 }

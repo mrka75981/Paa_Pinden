@@ -1,51 +1,43 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PaaPindenAPI.Repositories;
-using Shared.Models;
 using Shared.DTOs;
+using Shared.Models;
 
 namespace PaaPindenAPI.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ChatController : ControllerBase
     {
         private readonly IChatRepository _chatRepository;
+        private readonly UserManager<User> _userManager;
+        private string? loggedUserId => _userManager.GetUserId(User);
 
-        public ChatController(IChatRepository chatRepository)
+        public ChatController(IChatRepository chatRepository, UserManager<User> userManager)
         {
             _chatRepository = chatRepository;
+            _userManager = userManager;
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateChatRoomAsync(ChatRoomDTO chatRoomDTO)
         {
-            if (chatRoomDTO == null)
-            {
-                return BadRequest();
-            }
-            int chatRoomId = await _chatRepository.CheckChatRoomExistenceAsync(chatRoomDTO.UserId1, chatRoomDTO.UserId2);
-            if (chatRoomId != 0)
-            {
-                return BadRequest();
-            }
             ChatRoom chatRoom = new ChatRoom()
             {
                 UserId1 = chatRoomDTO.UserId1,
                 UserId2 = chatRoomDTO.UserId2
             };
-            await _chatRepository.CreateChatRoomAsync(chatRoom);
+            await _chatRepository.CreateChatRoomAsync(chatRoom, loggedUserId);
             return Ok();
         }
 
         [HttpPost("/ChatMessage")]
         public async Task<IActionResult> CreateChatMessageAsync(ChatMessageDTO chatMessageDTO)
         {
-            if (chatMessageDTO == null)
-            {
-                return BadRequest();
-            }
-
             ChatMessage chatMessage = new()
             {
                 Text = chatMessageDTO.Text,
@@ -58,16 +50,12 @@ namespace PaaPindenAPI.Controllers
             };
             chatMessage.LinkChatRoomMessage = chatRoom_Message;
 
-            await _chatRepository.CreateMessageAsync(chatMessage);
+            await _chatRepository.CreateMessageAsync(chatMessage, loggedUserId);
             return Ok();
         }
         [HttpPost("/ChatPicture")]
         public async Task<IActionResult> CreateChatPictureAsync(ChatPictureDTO chatPictureDTO)
         {
-            if (chatPictureDTO == null)
-            {
-                return BadRequest();
-            }
 
             ChatPicture chatPicture = new()
             {
@@ -82,22 +70,14 @@ namespace PaaPindenAPI.Controllers
             };
             chatPicture.LinkChatRoomPicture = chatRoom_Pictures;
 
-
-            await _chatRepository.CreateChatPicture(chatPicture);
+            await _chatRepository.CreateChatPicture(chatPicture, loggedUserId);
             return Ok();
         }
         [HttpGet("{userId1}/{userId2}")]
         public async Task<IActionResult> GetChatRoomAsync(string userId1, string userId2)
         {
-            if (userId1 == null || userId2 == null)
-            {
-                return BadRequest();
-            }
-            var chatRoom = await _chatRepository.GetChatRoomAsync(userId1, userId2);
-            if (chatRoom == null)
-            {
-                return BadRequest();
-            }
+            var chatRoom = await _chatRepository.GetChatRoomAsync(userId1, userId2, loggedUserId);
+
             ChatRoomResponseDTO chatRoomDTO = new()
             {
                 Id = chatRoom.Id,
@@ -130,19 +110,13 @@ namespace PaaPindenAPI.Controllers
         [HttpDelete("/Message/{chatMsgId}")]
         public async Task<IActionResult> DeleteMessageAsync(int chatMsgId)
         {
-            if (chatMsgId <= 0)
-                return null;
-
-            await _chatRepository.DeleteMessageAsync(chatMsgId);
+            await _chatRepository.DeleteMessageAsync(chatMsgId, loggedUserId);
             return Ok();
         }
         [HttpDelete("/Picture/{path}")]
         public async Task<IActionResult> DeleteMessageAsync(string path)
         {
-            if (path == null)
-                return null;
-
-            await _chatRepository.DeletePictureAsync(path);
+            await _chatRepository.DeletePictureAsync(path, loggedUserId);
             return Ok();
         }
     }

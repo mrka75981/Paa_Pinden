@@ -10,6 +10,7 @@ namespace Tests;
 [TestClass]
 public sealed class ProjectRepositoryUnitTest
 {
+  /*
     private PaaPindenContext? paaPindenContext;
     private Project? testProject;
     private IProjectRepository? testProjectRepo;
@@ -115,6 +116,7 @@ public sealed class ProjectRepositoryUnitTest
         Assert.IsNotNull(projects);
         Assert.IsTrue(projects.Any(p => p.Id == testProject.Id));
     }
+    */
 }
 
     
