@@ -1,9 +1,12 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PaaPindenAPI.Repositories;
 using Shared.DTOs;
 using Shared.Models;
-using PaaPindenAPI.Repositories;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace PaaPindenAPI.Controllers
 {
@@ -12,24 +15,29 @@ namespace PaaPindenAPI.Controllers
     public class KnittingPostController : ControllerBase
     {
         private readonly IKnittingPostRepository _knittingPostRepository;
+        private readonly UserManager<User> _userManager;
 
-        public KnittingPostController(IKnittingPostRepository knittingPostRepository)
+        public KnittingPostController(IKnittingPostRepository knittingPostRepository, UserManager<User> userManager)
         {
             _knittingPostRepository = knittingPostRepository;
+            _userManager = userManager;
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateKnittingPost(KnittingPostDTO knittingPostDTO)
         {
-            if (knittingPostDTO == null)
-            {   
-                return BadRequest();
+            string? userId = _userManager.GetUserId(User);
+            if (userId != knittingPostDTO.UserId)
+            {
+                throw new UnauthorizedAccessException();
             }
+
             KnittingPost knittingPost = new KnittingPost()
             {
                 UserId = knittingPostDTO.UserId,
                 KnittingPostContent = knittingPostDTO.KnittingPostContent,
-                TimeStamp = knittingPostDTO.TimeStamp,
+                TimeStamp = DateTime.UtcNow,
                 Title = knittingPostDTO.Title,
                 Comments = null,
                 Id = 0
@@ -42,10 +50,6 @@ namespace PaaPindenAPI.Controllers
         public async Task<IActionResult> GetKnittingPostAsync(int id)
         {
             var knittingPost = await _knittingPostRepository.GetKnittingPostAsync(id);
-            if (knittingPost == null)
-            {
-                return BadRequest();
-            }
             return Ok(knittingPost);
         }
 
@@ -53,17 +57,19 @@ namespace PaaPindenAPI.Controllers
         public async Task<IActionResult> GetAllKnittingPostAsync()
         {
             var knittingPosts = await _knittingPostRepository.GetAllKnittingPostAsync();
-            if (knittingPosts == null)
-                return BadRequest();
             return Ok(knittingPosts);
         }
 
+        [Authorize]
         [HttpPut]
         public async Task<IActionResult> UpdateKnittingPostAsync(KnittingPostDTO knittingPostDTO)
         {
-            if (knittingPostDTO == null || knittingPostDTO.Id <= 0)
-                return BadRequest();
-   
+            string? userId = _userManager.GetUserId(User);
+            if (userId != knittingPostDTO.UserId)
+            {
+                throw new UnauthorizedAccessException();
+            }
+
             KnittingPost knittingPost = new KnittingPost
             {
                 Id = knittingPostDTO.Id,
@@ -75,15 +81,13 @@ namespace PaaPindenAPI.Controllers
             return Ok();
         }
 
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteKnittingPostAsync(int id)
         {
-            if (id <= 0)
-                return BadRequest();
-            if (await _knittingPostRepository.GetKnittingPostAsync(id) == null)
-                return NotFound();
+            string? userId = _userManager.GetUserId(User);
 
-            await _knittingPostRepository.DeleteKnittingPostAsync(id);
+            await _knittingPostRepository.DeleteKnittingPostAsync(id, userId);
             return Ok();
         }
     }
