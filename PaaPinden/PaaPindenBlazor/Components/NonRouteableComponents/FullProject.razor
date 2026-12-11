@@ -3,26 +3,63 @@
 
 @if (project != null)
 {
-    <div class="row">
-        <div class="col-sm-10">
-            <p>@project.Title</p>
-            <p>@project.Note</p>
-            <p>@project.Needle</p>
-            <p>@project.YarnType</p>
-            <p>@project.Recipe</p>
-            <p>@project.Round</p>
-            <p>@project.Stitch</p>
-            <img src="@filePath" class="card-img-bottom" />
+    <form class="PindenFont">
+
+        <div class="row d-flex justify-content-center">
+            <div class="col-md-2 form-group">
+                <div>
+                    <label style="margin-top: 10px;">Titel</label>
+                    <label class="form-control">@project.Title</label>
+                </div>
+
+                <div>
+                    <label style="margin-top: 10px;">Noter</label>
+                    <label class="form-control">@project.Note</label>
+                </div>
+
+                <div>
+                    <label style="margin-top: 10px;">Nål</label>
+                    <label class="form-control">@project.Needle</label>
+                </div>
+
+                <div>
+                    <label style="margin-top: 10px;">Garn type</label>
+                    <label class="form-control">@project.YarnType</label>
+                </div>
+
+                <div>
+                    <label style="margin-top: 10px;">Opskrift</label>
+                    <label class="form-control">@project.Recipe</label>
+                </div>
+
+                <div>
+                    <label style="margin-top: 10px;">Omgang</label>
+                    <label class="form-control">@project.Round</label>
+                </div>
+
+                <div>
+                    <label style="margin-top: 10px;">Maske</label>
+                    <label class="form-control">@project.Stitch</label>
+                </div>
+
+                <div style="margin: auto; margin-top: 30px;">
+                    <button class="btn btn-secondary" @onclick="Onclick">Rediger</button>
+
+                    <EditForm Model="project" FormName="@($"{project.Title}Form")" OnSubmit="Delete">
+                        <button type="submit" class="btn btn-danger" style="margin-top: 10px;">Slet projekt</button>
+                    </EditForm>
+                </div>
+            </div>
+
+            <div class="col-md-2 form-group" style="width: 500px;">
+                <div>
+                    <label class="col-form-label">Billede</label>
+                    <img src="@filePath" class="card-img-bottom" style="width: 500px; max-height: 500px; object-fit: contain; display: block;"/>
+                </div>
+            </div>
         </div>
-        <div class="col-sm-1">
-            <button class="nav-link" @onclick="Onclick">Rediger</button>
-        </div>
-        <div class="col-sm-1">
-            <EditForm Model="project" FormName="@($"{project.Title}Form")" OnSubmit="Delete">
-                <button type="submit">Slet projekt</button>
-            </EditForm>
-        </div>
-    </div>
+
+    </form>
 }
 
 @code {

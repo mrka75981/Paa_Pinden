@@ -20,7 +20,7 @@
 
         <div class="mb-3">
             <div class="col-2">
-                <label class="col-form-label">Title</label>
+                <label class="col-form-label">Titel</label>
             </div>
             <div class="col-6">
                 <InputText @bind-Value="@(KnittingPostDTO.Title)" placeholder="@KnittingPostDTO.Title" class="form-control"></InputText>
@@ -43,15 +43,15 @@
                 <ValidationMessage For="() => KnittingPostDTO.KnittingPostContent.Text"></ValidationMessage>
             </div>
             <br />
-            <button class="btn btn-primary" type="submit">Save</button>
+            <button class="btn btn-primary" type="submit">Gem</button>
             &nbsp;
-            <a href="/" class="btn btn-primary">Cancel</a> 
+            <a href="/" class="btn btn-primary">Annuler</a> 
         </div>
     </EditForm> 
 
     <EditForm Model="KnittingPostDTO" FormName="DeletePostForm" OnValidSubmit="DeletePost" >
         <div class="mb-3">
-            <button class="btn btn-danger" type="submit">Delete</button>
+            <button class="btn btn-danger" type="submit">Slet</button>
         </div>
     </EditForm>
 

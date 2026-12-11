@@ -3,10 +3,10 @@
 
 @if (Project != null)
 {
-    <div class="col-2 card">
+    <div class="col-2 card" style="margin: 10px; max-height: 300px;">
         <button class="nav-link" @onclick="OnClick">
-            @Project.Title
-            <img src="@filePath" class="card-img-bottom" />
+            <h2 class="PindenFont" style="margin-top: 10px;">@Project.Title</h2>
+            <img src="@filePath" class="card-img-bottom" style="max-width: 200px; max-height: 225px;" />
         </button>
     </div>
 }

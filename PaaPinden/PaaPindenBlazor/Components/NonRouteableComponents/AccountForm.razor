@@ -16,7 +16,7 @@
             <InputText id="login-email" class="form-control" @bind-Value="LoginFormInput.Email" />
             <ValidationMessage For="() => LoginFormInput.Email" />
         </div>
-        <div class="account-field">
+        <div class="account-field" style="margin-bottom: 10px;">
             <label for="login-password">Adgangskode</label>
             <InputText id="login-password" class="form-control" type="password" autocomplete="current-password" @bind-Value="LoginFormInput.Password" />
             <ValidationMessage For="() => LoginFormInput.Password" />
