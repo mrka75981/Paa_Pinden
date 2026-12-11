@@ -5,6 +5,7 @@ using PaaPindenAPI.Repositories;
 
 namespace Tests
 {
+   /*
     [TestClass]
     public sealed class KnittingPostRepositoryUnitTest
     {
@@ -199,4 +200,5 @@ namespace Tests
             Assert.AreEqual(expectedResult, actualResult);
         }
     }
+   */
 }

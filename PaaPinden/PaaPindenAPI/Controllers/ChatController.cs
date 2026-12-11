@@ -15,13 +15,12 @@ namespace PaaPindenAPI.Controllers
     {
         private readonly IChatRepository _chatRepository;
         private readonly UserManager<User> _userManager;
-        private readonly string? loggedUserId;
+        private string? loggedUserId => _userManager.GetUserId(User);
 
         public ChatController(IChatRepository chatRepository, UserManager<User> userManager)
         {
             _chatRepository = chatRepository;
             _userManager = userManager;
-            loggedUserId = _userManager.GetUserId(User);
         }
 
         [HttpPost]

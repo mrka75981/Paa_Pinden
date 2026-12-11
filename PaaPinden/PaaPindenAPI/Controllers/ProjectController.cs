@@ -16,13 +16,12 @@ namespace PaaPindenAPI.Controllers
     {
         private readonly IProjectRepository _projectRepository;
         private readonly UserManager<User> _userManager;
-        private readonly string? loggedUserId;
+        private string? loggedUserId => _userManager.GetUserId(User);
 
         public ProjectController(IProjectRepository projectRepository, UserManager<User> userManager)
         {
             _projectRepository = projectRepository;
             _userManager = userManager;
-            loggedUserId = _userManager.GetUserId(User);
         }
         [HttpPost]
         public async Task<IActionResult> CreateProjectAsync(Project sentProject)

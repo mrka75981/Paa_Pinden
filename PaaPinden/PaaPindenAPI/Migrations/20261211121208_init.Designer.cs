@@ -12,7 +12,7 @@ using PaaPindenAPI.Data;
 namespace PaaPindenAPI.Migrations
 {
     [DbContext(typeof(PaaPindenContext))]
-    [Migration("20261210144406_init")]
+    [Migration("20261211121208_init")]
     partial class init
     {
         /// <inheritdoc />

@@ -14,14 +14,13 @@ public class CommentController : ControllerBase
     private readonly ICommentRepository _commentRepository;
     private readonly IKnittingPostRepository _knittingPostRepository;
     private readonly UserManager<User> _userManager;
-    private readonly string? loggedUserId;
+    private string? loggedUserId => _userManager.GetUserId(User);
 
     public CommentController(ICommentRepository commentRepository, IKnittingPostRepository knittingPostRepository, UserManager<User> userManager)
     {
         _commentRepository = commentRepository;
         _knittingPostRepository = knittingPostRepository;
         _userManager = userManager;
-        loggedUserId = _userManager.GetUserId(User);
     }
     [Authorize]
     [HttpPost]
