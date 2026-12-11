@@ -14,7 +14,22 @@
     @foreach (Message message in messages)
     {
         <MudXChat ChatPosition="@(_userid == message.UserId ? MudX.ChatBubblePosition.End : MudX.ChatBubblePosition.Start)">
-            <MudAvatar>@(message.UserId == user1.Id ? user1.Email.First() : user2.Email.First())</MudAvatar>
+            @if (message.UserId == user1.Id && user1Pfp != string.Empty)
+            {
+                <MudAvatar>
+                    <MudImage Src="@user1Pfp"></MudImage>
+                </MudAvatar>
+            }
+            else if (message.UserId == user2.Id && user2Pfp != string.Empty)
+            {
+                <MudAvatar>
+                    <MudImage Src="@user2Pfp"></MudImage>
+                </MudAvatar>
+            }
+            else
+            {
+                <MudAvatar>@(message.UserId == user1.Id ? user1.UserName.First() : user2.UserName.First())</MudAvatar>
+            }
             <MudXChatHeader Name="@(message.UserId == user1.Id ? user1.Email : user2.Email)" Time="@($"{message.TimeStamp.ToShortTimeString()} {message.TimeStamp.Date.ToString("dd/MM/yyyy")}")" />
             <MudXChatBubble Color="@(_userid == message.UserId ? Color.Primary : Color.Secondary)" Variant="Variant.Filled">
                 @if (message.GetType().Name == "TextMessage")
@@ -36,7 +51,7 @@
 }
 
 @code {
-    #nullable enable
+#nullable enable
     private ChatRoomResponseDTO content = new ChatRoomResponseDTO();
     private List<ChatMessageDTO> chatmessages = new List<ChatMessageDTO>();
     private List<ChatPictureDTO> chatPictures = new List<ChatPictureDTO>();
@@ -48,10 +63,13 @@
     private List<Message> messages = new();
     private string? recieveruserid;
     private User user1;
+    private string user1Pfp;
     private User user2;
+    private string user2Pfp;
 
     protected override async Task OnInitializedAsync()
     {
+
         recieveruserid = ChatNavigationState.TakeReceiverUserId();
         if (string.IsNullOrWhiteSpace(recieveruserid))
         {
@@ -139,6 +157,9 @@
         });
         // Start connection
         await hubConnection.StartAsync();
+
+        user1Pfp = await FileModelService.GetFilePathWithVersionAsync(user1.ProfilePictureName);
+        user2Pfp = await FileModelService.GetFilePathWithVersionAsync(user2.ProfilePictureName);
     }
     private async Task SendMessage()
     {

@@ -34,9 +34,6 @@
     align-items: center;
     gap: 0.9rem;
     padding: 1rem;
-    background: #fffdfa;
-    border: 1px solid #eee3dc;
-    border-radius: 0.9rem;
 }
 
 .account-user-icon {
@@ -191,6 +188,13 @@
     background: #fffdfa;
     border: 1px solid #e6d9d2;
     border-radius: 0.7rem;
+}
+
+.post-author-avatar {
+    flex: 0 0 auto;
+    object-fit: cover;
+    border: 2px solid #f3d9d4;
+    border-radius: 50%;
 }
 
 .profile-field ::deep .form-control:focus {
