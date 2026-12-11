@@ -17,7 +17,7 @@ namespace PaaPindenAPI.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -155,87 +155,102 @@ namespace PaaPindenAPI.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("PaaPindenAPI.Data.User", b =>
+            modelBuilder.Entity("Shared.Models.ChatMessage", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("AccessFailedCount")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Text")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
 
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("PasswordHash")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PhoneNumber")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("SecurityStamp")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
+                    b.HasIndex("UserId");
 
-                    b.HasIndex("NormalizedUserName")
-                        .IsUnique()
-                        .HasDatabaseName("UserNameIndex")
-                        .HasFilter("[NormalizedUserName] IS NOT NULL");
+                    b.ToTable("ChatMessages");
+                });
 
-                    b.ToTable("AspNetUsers", (string)null);
+            modelBuilder.Entity("Shared.Models.ChatPicture", b =>
+                {
+                    b.Property<string>("Path")
+                        .HasColumnType("nvarchar(450)");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = "84cd148c-e055-4d01-8a32-d06e7489e2a3",
-                            AccessFailedCount = 0,
-                            ConcurrencyStamp = "451190ea-b605-4320-980a-6b863f169b73",
-                            Email = "test@test.test",
-                            EmailConfirmed = true,
-                            LockoutEnabled = true,
-                            NormalizedEmail = "TEST@TEST.TEST",
-                            NormalizedUserName = "TEST",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDU5ss3/xPgY9SmYXgjbzqrnwgKE4cQpHkYP+zu0cfUKVes0+fsTo/Y1micgg+lFrQ==",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "E6PKSVRQKLTX6JM23QOOG7NSEMZAT47O",
-                            TwoFactorEnabled = false,
-                            UserName = "test"
-                        });
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Path");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ChatPictures");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("UserId1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId2");
+
+                    b.ToTable("ChatRooms");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Message", b =>
+                {
+                    b.Property<int>("MessageId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ChatId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MessageId");
+
+                    b.HasIndex("ChatId");
+
+                    b.ToTable("Chat_RoomMessages");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Pictures", b =>
+                {
+                    b.Property<string>("Path")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ChatId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Path");
+
+                    b.HasIndex("ChatId");
+
+                    b.ToTable("Chat_RoomPictures");
                 });
 
             modelBuilder.Entity("Shared.Models.Comment", b =>
@@ -408,6 +423,92 @@ namespace PaaPindenAPI.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Shared.Models.User", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ProfilePictureName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.ToTable("AspNetUsers", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "84cd148c-e055-4d01-8a32-d06e7489e2a3",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "451190ea-b605-4320-980a-6b863f169b73",
+                            Email = "test@test.test",
+                            EmailConfirmed = true,
+                            LockoutEnabled = true,
+                            NormalizedEmail = "TEST@TEST.TEST",
+                            NormalizedUserName = "TEST",
+                            PasswordHash = "AQAAAAIAAYagAAAAEDU5ss3/xPgY9SmYXgjbzqrnwgKE4cQpHkYP+zu0cfUKVes0+fsTo/Y1micgg+lFrQ==",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "E6PKSVRQKLTX6JM23QOOG7NSEMZAT47O",
+                            TwoFactorEnabled = false,
+                            UserName = "test"
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -419,7 +520,7 @@ namespace PaaPindenAPI.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("PaaPindenAPI.Data.User", null)
+                    b.HasOne("Shared.Models.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -428,7 +529,7 @@ namespace PaaPindenAPI.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("PaaPindenAPI.Data.User", null)
+                    b.HasOne("Shared.Models.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -443,7 +544,7 @@ namespace PaaPindenAPI.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PaaPindenAPI.Data.User", null)
+                    b.HasOne("Shared.Models.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -452,11 +553,76 @@ namespace PaaPindenAPI.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("PaaPindenAPI.Data.User", null)
+                    b.HasOne("Shared.Models.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatMessage", b =>
+                {
+                    b.HasOne("Shared.Models.User", null)
+                        .WithMany("ChatMessages")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatPicture", b =>
+                {
+                    b.HasOne("Shared.Models.ChatRoom_Pictures", "LinkChatRoomPicture")
+                        .WithOne("ChatPicture")
+                        .HasForeignKey("Shared.Models.ChatPicture", "Path")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Shared.Models.User", null)
+                        .WithMany("ChatPictures")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LinkChatRoomPicture");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom", b =>
+                {
+                    b.HasOne("Shared.Models.User", null)
+                        .WithMany("ChatRooms")
+                        .HasForeignKey("UserId2")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Message", b =>
+                {
+                    b.HasOne("Shared.Models.ChatRoom", "ChatRoom")
+                        .WithMany("ChatMessages")
+                        .HasForeignKey("ChatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Shared.Models.ChatMessage", "ChatMessage")
+                        .WithOne("LinkChatRoomMessage")
+                        .HasForeignKey("Shared.Models.ChatRoom_Message", "MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChatMessage");
+
+                    b.Navigation("ChatRoom");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Pictures", b =>
+                {
+                    b.HasOne("Shared.Models.ChatRoom", "ChatRoom")
+                        .WithMany("ChatPictures")
+                        .HasForeignKey("ChatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChatRoom");
                 });
 
             modelBuilder.Entity("Shared.Models.Comment", b =>
@@ -467,7 +633,7 @@ namespace PaaPindenAPI.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PaaPindenAPI.Data.User", null)
+                    b.HasOne("Shared.Models.User", null)
                         .WithMany("Comments")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -503,7 +669,7 @@ namespace PaaPindenAPI.Migrations
 
             modelBuilder.Entity("Shared.Models.KnittingPost", b =>
                 {
-                    b.HasOne("PaaPindenAPI.Data.User", null)
+                    b.HasOne("Shared.Models.User", null)
                         .WithMany("KnittingPosts")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -512,20 +678,30 @@ namespace PaaPindenAPI.Migrations
 
             modelBuilder.Entity("Shared.Models.Project", b =>
                 {
-                    b.HasOne("PaaPindenAPI.Data.User", null)
+                    b.HasOne("Shared.Models.User", null)
                         .WithMany("Projects")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PaaPindenAPI.Data.User", b =>
+            modelBuilder.Entity("Shared.Models.ChatMessage", b =>
                 {
-                    b.Navigation("Comments");
+                    b.Navigation("LinkChatRoomMessage")
+                        .IsRequired();
+                });
 
-                    b.Navigation("KnittingPosts");
+            modelBuilder.Entity("Shared.Models.ChatRoom", b =>
+                {
+                    b.Navigation("ChatMessages");
 
-                    b.Navigation("Projects");
+                    b.Navigation("ChatPictures");
+                });
+
+            modelBuilder.Entity("Shared.Models.ChatRoom_Pictures", b =>
+                {
+                    b.Navigation("ChatPicture")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Shared.Models.Content", b =>
@@ -541,6 +717,21 @@ namespace PaaPindenAPI.Migrations
 
                     b.Navigation("KnittingPostContent")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Shared.Models.User", b =>
+                {
+                    b.Navigation("ChatMessages");
+
+                    b.Navigation("ChatPictures");
+
+                    b.Navigation("ChatRooms");
+
+                    b.Navigation("Comments");
+
+                    b.Navigation("KnittingPosts");
+
+                    b.Navigation("Projects");
                 });
 #pragma warning restore 612, 618
         }

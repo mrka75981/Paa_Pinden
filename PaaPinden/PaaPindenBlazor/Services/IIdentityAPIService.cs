@@ -11,5 +11,6 @@ namespace PaaPindenBlazor.Services
 
         Task HandleLoginAsync(LoginModel loginModel);
         Task HandleRegisterAsync(RegisterModel registerModel);
+        Task HandleManageInfoAsync(ManageInfoModel manageInfoModel);
     }
 }

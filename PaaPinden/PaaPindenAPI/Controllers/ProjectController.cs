@@ -23,7 +23,7 @@ namespace PaaPindenAPI.Controllers
             _userManager = userManager;
         }
         [HttpPost]
-        public async Task<IActionResult> CreateProject(Project sentProject)
+        public async Task<IActionResult> CreateProjectAsync(Project sentProject)
         {
             if (sentProject == null)
             {

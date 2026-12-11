@@ -1,0 +1,51 @@
+/* CSS for UserComment component */
+.comment-card {
+    margin: 0;
+    padding: 0.8rem 0;
+    background: transparent;
+    border-bottom: 1px solid #eee3dc;
+}
+
+.comment-card:last-child {
+    border-bottom: 0;
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.comment-avatar {
+    flex: 0 0 auto;
+    object-fit: cover;
+    border: 2px solid #f3d9d4;
+    border-radius: 50%;
+}
+
+.comment-author-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.comment-author {
+    color: #5d2d41;
+    font-size: 0.9rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.comment-timestamp {
+    color: #947987;
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.comment-text {
+    margin: 0.55rem 0 0 2.9rem;
+    color: #765d68;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}

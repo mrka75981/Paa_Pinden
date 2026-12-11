@@ -1,5 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using PaaPindenAPI.Repositories;
+using Shared.DTOs;
+using Shared.Models;
 
 namespace PaaPindenAPI.Controllers
 {
@@ -8,10 +12,12 @@ namespace PaaPindenAPI.Controllers
     public class UserController : ControllerBase
     {
         private readonly IUserRepository _userRepository;
+        private readonly UserManager<User> _userManager;
 
-        public UserController(IUserRepository userRepository)
+        public UserController(IUserRepository userRepository, UserManager<User> userManager)
         {
             _userRepository = userRepository;
+            _userManager = userManager;
         }
 
         [HttpGet]
@@ -30,6 +36,42 @@ namespace PaaPindenAPI.Controllers
             if (users == null)
                 return NotFound();
             return Ok(users);
+        }
+
+        [Authorize]
+        [HttpPut]
+        public async Task<IActionResult> UpdateUserAsync(UserDTO userDTO)
+        {
+            try
+            {
+                //throw new InvalidCastException("cast", new InvalidDataException("data") );
+
+                string? userId = _userManager.GetUserId(User);
+                if (userDTO.UserId != userId)
+                {
+                    throw new UnauthorizedAccessException();
+                }
+
+                await _userRepository.UpdateUserAsync(userDTO);
+            }
+            catch (Exception e)
+            {
+                List<string> errors = new List<string>();
+                errors.Add(e.Message);
+                do
+                {
+                    if (e.InnerException != null)
+                    {
+                        e = e.InnerException;
+                        errors.Add(e.Message);
+                    }
+                }
+                while (e.InnerException != null);
+
+                return BadRequest(new ErrorsDTO() { Errors = errors });
+            }
+
+            return Ok();
         }
     }
 }

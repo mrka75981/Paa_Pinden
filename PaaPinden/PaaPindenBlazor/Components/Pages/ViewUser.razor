@@ -1,10 +1,11 @@
 ﻿@page "/founduser"
-@using PaaPindenAPI.Data
 @using Microsoft.AspNetCore.WebUtilities
 @using System.Text
 @using System.Text.Json
+@rendermode InteractiveServer
 @inject IPaaPindenAPIService Api
 @inject NavigationManager Navigation
+@inject ChatNavigationState ChatNavigationState
 
 <main class="user-page container">
     @if (User is null)
@@ -26,10 +27,10 @@
                     <h1 class="profile-username">@User.UserName</h1>
                 </div>
             </div>
-            <NavLink class="chat-link" href="/chat">
+            <button type="button" class="chat-link" @onclick="OpenChat">
                 <span class="bi bi-chat-dots-fill" aria-hidden="true"></span>
                 Chat
-            </NavLink>
+            </button>
         </section>
 
         <section class="posts-section" aria-label="User posts">
@@ -45,7 +46,7 @@
             {
                 @foreach (var post in posts)
                 {
-                    <PostTemplate />
+                    <PostTemplate post="post"/>
                 }
             }
         </section>
@@ -57,6 +58,17 @@
     private User? User;
 
     private List<KnittingPost> posts = new List<KnittingPost>();
+
+    private void OpenChat()
+    {
+        if (User is null)
+        {
+            return;
+        }
+
+        ChatNavigationState.SetReceiverUserId(User.Id);
+        Navigation.NavigateTo("/chat");
+    }
 
     protected override async Task OnInitializedAsync()
     {
