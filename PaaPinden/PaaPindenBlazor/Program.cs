@@ -18,6 +18,7 @@ namespace PaaPindenBlazor
 
             builder.Services.AddScoped<SessionService>();
             builder.Services.AddScoped<AccountService>();
+            builder.Services.AddScoped<ChatNavigationState>();
 
             builder.Services.AddScoped<IIdentityAPIService, IdentityAPIService>();
             builder.Services.AddScoped<IPaaPindenAPIService, PaaPindenAPIService>();
