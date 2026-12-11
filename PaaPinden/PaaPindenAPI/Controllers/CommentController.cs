@@ -1,87 +1,72 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using PaaPindenAPI.Repositories;
 using Shared.DTOs;
 using Shared.Models;
-using PaaPindenAPI.Repositories;
 
-namespace PaaPindenAPI.Controllers
+namespace PaaPindenAPI.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class CommentController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class CommentController : ControllerBase
+    private readonly ICommentRepository _commentRepository;
+    private readonly IKnittingPostRepository _knittingPostRepository;
+    private readonly UserManager<User> _userManager;
+    private readonly string? loggedUserId;
+
+    public CommentController(ICommentRepository commentRepository, IKnittingPostRepository knittingPostRepository, UserManager<User> userManager)
     {
-        private readonly ICommentRepository _commentRepository;
-        private readonly IKnittingPostRepository _knittingPostRepository;
+        _commentRepository = commentRepository;
+        _knittingPostRepository = knittingPostRepository;
+        _userManager = userManager;
+        loggedUserId = _userManager.GetUserId(User);
+    }
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> CreateCommentAsync(CommentDTO commentDTO)
+    {
+        var knittingPost = await _knittingPostRepository.GetKnittingPostAsync(commentDTO.CommentKnittingPostId);
 
-        public CommentController(ICommentRepository commentRepository, IKnittingPostRepository knittingPostRepository)
+        Comment comment = new Comment()
         {
-            _commentRepository = commentRepository;
-            _knittingPostRepository = knittingPostRepository;
-        }
+            TimeStamp = commentDTO.TimeStamp,
+            Text = commentDTO.Text,
+            UserId = commentDTO.UserId,
+            CommentKnittingPostId = commentDTO.CommentKnittingPostId
+        };
 
-        [HttpPost]
-        public async Task<IActionResult> CreateCommentAsync(CommentDTO commentDTO)
+        await _commentRepository.CreateCommentAsync(comment, loggedUserId);
+        return Ok();
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetAllPostCommentsAsync(int id)
+    {
+        var comments = await _commentRepository.GetAllPostCommentsAsync(id);
+        return Ok(comments);
+    }
+
+    [Authorize]
+    [HttpPut]
+    public async Task<IActionResult> UpdateCommentAsync(CommentDTO commentDTO)
+    {
+        Comment comment = new Comment()
         {
-            if (commentDTO == null)
-                return BadRequest();
+            Id = commentDTO.Id,
+            Text = commentDTO.Text
+        };
 
-            var knittingPost = await _knittingPostRepository.GetKnittingPostAsync(commentDTO.CommentKnittingPostId);
-            if (knittingPost == null)
-            {
-                return BadRequest();
-            }
-
-            Comment comment = new Comment()
-            {
-                TimeStamp = commentDTO.TimeStamp,
-                Text = commentDTO.Text,
-                UserId = commentDTO.UserId,
-                CommentKnittingPostId = commentDTO.CommentKnittingPostId
-            };
-
-            await _commentRepository.CreateCommentAsync(comment);
+        await _commentRepository.UpdateCommentAsync(comment, loggedUserId);
             return Ok();
-        }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetAllPostCommentsAsync(int id)
-        {
-            if (id <= 0) return BadRequest();
-
-            var comments = await _commentRepository.GetAllPostCommentsAsync(id);
-
-            if (comments == null) return NotFound();
-
-            return Ok(comments);
-        }
-
-        [HttpPut]
-        public async Task<IActionResult> UpdateCommentAsync(CommentDTO commentDTO)
-        {
-            if (commentDTO == null || commentDTO.Id <= 0)
-                return BadRequest();
-
-            Comment comment = new Comment()
-            {
-                Id = commentDTO.Id,
-                Text = commentDTO.Text
-            };
-
-            if (await _commentRepository.UpdateCommentAsync(comment))
-                return Ok();
-
-            else return NotFound();
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteCommentAsync(int id)
-        {
-            if (id <= 0)
-                return BadRequest();
-            if (await  _commentRepository.GetCommentAsync(id) == null)
-                return NotFound();
-
-            await _commentRepository.DeleteCommentAsync(id);
-            return Ok();
-        }
+    }
+    [Authorize]
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteCommentAsync(int id)
+    {
+        await _commentRepository.DeleteCommentAsync(id, loggedUserId);
+        return Ok();
     }
 }
+
