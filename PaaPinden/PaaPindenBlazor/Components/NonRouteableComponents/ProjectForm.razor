@@ -15,26 +15,26 @@
                 <div class="col-md-2 form-group">
                     <InputNumber @bind-Value="_projectFormDTO.Id" hidden />
                     <div>
-                        <label class="col-form-label">Title</label>
+                        <label class="col-form-label">Titel</label>
                         <InputText class="form-control" @bind-Value="_projectFormDTO.Title" />
                         <ValidationMessage For="() => _projectFormDTO.Title" />
                     </div>
 
                     <div>
-                        <label class="col-form-label">Note</label>
+                        <label class="col-form-label">Noter</label>
                         <InputText class="form-control" @bind-Value="_projectFormDTO.Note" />
                         <ValidationMessage For="() => _projectFormDTO.Note" />
                     </div>
 
                     <InputHidden @bind-Value="_projectFormDTO.PicturePath" />
                     <div>
-                        <label class="col-form-label">ImageFile</label>
+                        <label class="col-form-label">Billede</label>
                         <InputFile class="form-control" OnChange="OnImageSelected" />
                         <ValidationMessage For="() => _projectFormDTO.ImageFile" />
                     </div>
 
                     <div>
-                        <label class="col-form-label">Needle</label>
+                        <label class="col-form-label">Nål</label>
                         <InputText class="form-control" @bind-Value="_projectFormDTO.Needle" />
                         <ValidationMessage For="() => _projectFormDTO.Needle" />
                     </div>
@@ -42,25 +42,25 @@
 
                 <div class="col-md-2 form-group PindenFont">
                     <div>
-                        <label class="col-form-label">YarnType</label>
+                        <label class="col-form-label">Garn type</label>
                         <InputText class="form-control" @bind-Value="_projectFormDTO.YarnType" />
                         <ValidationMessage For="() => _projectFormDTO.YarnType" />
                     </div>
 
                     <div>
-                        <label class="col-form-label">Recipe</label>
+                        <label class="col-form-label">Opskrift</label>
                         <InputText class="form-control" @bind-Value="_projectFormDTO.Recipe" />
                         <ValidationMessage For="() => _projectFormDTO.Recipe" />
                     </div>
 
                     <div>
-                        <label class="col-form-label">Round</label>
+                        <label class="col-form-label">Omgang</label>
                         <InputNumber class="form-control" @bind-Value="_projectFormDTO.Round" />
                         <ValidationMessage For="() => _projectFormDTO.Round" />
                     </div>
 
                     <div>
-                        <label class="col-form-label">Stitch</label>
+                        <label class="col-form-label">Maske</label>
                         <InputNumber class="form-control" @bind-Value="_projectFormDTO.Stitch" />
                         <ValidationMessage For="() => _projectFormDTO.Stitch" />
                     </div>
