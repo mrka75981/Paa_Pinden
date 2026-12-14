@@ -117,6 +117,9 @@ namespace PaaPindenBlazor.Services
 
         public async Task<string> GetFilePathWithVersionAsync(string fileName)
         {
+            if (fileName == null) {
+                return string.Empty;
+            }
             string filePath = Path.Combine(_folderPath, fileName);
 
             var version = File.GetLastWriteTimeUtc(filePath).Ticks;
