@@ -104,7 +104,7 @@ namespace PaaPindenAPI.Repositories
             if (userId1 == null || userId2 == null)
                 throw new ArgumentException();
 
-            if (userId1 != loggedUserId || userId2 != loggedUserId)
+            if (userId1 != loggedUserId && userId2 != loggedUserId)
                 throw new UnauthorizedAccessException();
 
             var chatRoom = await _paaPindenContext.ChatRooms
