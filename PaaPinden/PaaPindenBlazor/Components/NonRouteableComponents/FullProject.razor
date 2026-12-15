@@ -3,7 +3,7 @@
 
 @if (project != null)
 {
-    <form class="PindenFont">
+    <div class="PindenFont">
 
         <div class="row d-flex justify-content-center">
             <div class="col-md-2 form-group">
@@ -43,7 +43,7 @@
                 </div>
 
                 <div style="margin: auto; margin-top: 30px;">
-                    <button class="btn btn-secondary" @onclick="Onclick">Rediger</button>
+                    <button type="button" class="btn btn-secondary" @onclick="Onclick">Rediger</button>
 
                     <EditForm Model="project" FormName="@($"{project.Title}Form")" OnSubmit="Delete">
                         <button type="submit" class="btn btn-danger" style="margin-top: 10px;">Slet projekt</button>
@@ -59,7 +59,7 @@
             </div>
         </div>
 
-    </form>
+    </div>
 }
 
 @code {
