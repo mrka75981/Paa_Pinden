@@ -25,7 +25,7 @@ namespace PaaPindenAPI.Repositories
             if (chatPicture.UserId != loggedUserId)
                 throw new UnauthorizedAccessException();
 
-            if (await CheckChatRoomExistenceWithIdAndUserAsync(chatPicture.LinkChatRoomPicture.ChatId, chatPicture.UserId))
+            if ((await CheckChatRoomExistenceWithIdAndUserAsync(chatPicture.LinkChatRoomPicture.ChatId, chatPicture.UserId)) == false)
                 throw new KeyNotFoundException();
 
             await _paaPindenContext.ChatPictures.AddAsync(chatPicture);
@@ -37,7 +37,7 @@ namespace PaaPindenAPI.Repositories
             if (chatRoom.UserId1 == string.Empty || chatRoom.UserId2 == string.Empty)
                 throw new ArgumentException();
 
-            if (chatRoom.UserId1 != loggedUserId || chatRoom.UserId2 != loggedUserId)
+            if (chatRoom.UserId1 != loggedUserId && chatRoom.UserId2 != loggedUserId)
                 throw new UnauthorizedAccessException();
 
             if (await CheckChatRoomExistenceWithUsersAsync(chatRoom.UserId1, chatRoom.UserId2))
@@ -55,7 +55,7 @@ namespace PaaPindenAPI.Repositories
             if (chatMessage.UserId != loggedUserId)
                 throw new UnauthorizedAccessException();
 
-            if (await CheckChatRoomExistenceWithIdAndUserAsync(chatMessage.LinkChatRoomMessage.ChatId, chatMessage.UserId))
+            if ((await CheckChatRoomExistenceWithIdAndUserAsync(chatMessage.LinkChatRoomMessage.ChatId, chatMessage.UserId) == false))
                 throw new KeyNotFoundException();
 
             await _paaPindenContext.ChatMessages.AddAsync(chatMessage);
